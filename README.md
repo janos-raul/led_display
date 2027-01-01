@@ -1,0 +1,67 @@
+# LED Display
+
+An Android app and AVR firmware for a 64x16 pixel LED matrix display, controlled over Bluetooth.
+
+- **`app/`**: Android app in Kotlin, Android 6 or newer. It connects over BLE or classic Bluetooth (SPP).
+- **`firmware/`**: ATmega1284P firmware in AVR assembly.
+
+## Supported display
+
+The firmware works with **16 LED modules in 2 rows of 8**.
+
+| | |
+|---|---|
+| Module | 8x8 LED matrix with a MAX72xx type driver |
+| Layout | 2 rows x 8 modules = 64 x 16 pixels |
+| Small text | 2 lines of 8 characters (8x8 font) |
+| Large text | 1 line of 4 characters (16x16 font), with heart and smiley |
+| Controller | ATmega1284P with a 20 MHz crystal |
+| Bluetooth | Serial module on UART1 at 115200 baud; BLE modules must use service FFE0, characteristic FFE1 |
+
+Longer texts scroll, up to about 200 characters.
+
+Display pins: data PA0, clock PA1, row 1 select PA3, row 2 select PA5. The firmware drives these signals **inverted**, so the board needs inverting drivers between the controller and the modules.
+
+Schematics and boards for a larger display from the same family are in [dot_matrix-128x48](https://github.com/janos-raul/dot_matrix-128x48).
+
+## Building the firmware
+
+1. Open `firmware/dot_matrix-64x16/dot_matrix-64x16-com_0.atsln` in Microchip Studio (Atmel Studio 7).
+2. Set your own 4 character unlock code, `PSW_1` to `PSW_4`, in `reg_def.inc`. The published code is only the placeholder `0000`.
+3. Build, then program both the flash (`.hex`) and the EEPROM (`.eep`).
+
+After 744 hours of running (31 days), the firmware starts showing a demo message. Send `psw` followed by your unlock code to turn it off.
+
+## Building the app
+
+Needs JDK 17 and the Android SDK.
+
+```
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # unit tests
+```
+
+For a signed release, copy `keystore.properties.example` to `keystore.properties`, fill it in, and run `./gradlew bundleRelease`.
+
+## Commands
+
+The display can also be controlled from any Bluetooth serial terminal. Every command ends with CR LF (`0D 0A`), and the whole command may be at most 225 bytes.
+
+| Command | Action |
+|---|---|
+| `?` | Display info |
+| `x` | Clear the display |
+| `t` | Display test |
+| `r` | Reset |
+| `y` | Read the brightness |
+| `i=NN` | Set the brightness, 00 to 14 |
+| `qHHmmss,ddMMyy` | Set time and date |
+| `s` / `w` | Summer / winter time |
+| `ln1,o` | Line 1 clock. Also `d` date, `c` temperature, `e` effect, `i` invert; `ln2` for line 2 |
+| `ln1,t,text` | Static text on `ln1`, `ln2` or `lnu` (both lines, large text) |
+| `ln1,l,SS,text` | Scroll left (`l`) or right (`r`), speed SS from 01 to 99 |
+| `p1E,DD,SS,text` | Enable program 1 to 4, duration DD from 01 to 14, speed SS |
+| `p1D` | Disable program 1 to 4 |
+| `pc` | Read the programs |
+
+In large text and programs, `??` shows a smiley.

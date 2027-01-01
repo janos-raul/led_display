@@ -7,8 +7,14 @@ keystore.properties
 /aia/
 *.aia
 IMG_icon3.jpg
-# Firmware: read only reference, contains a password and contact data
-/firmware/
+# Private copy of the original firmware, contains the real unlock code
+/debug/
+# Firmware build output also contains the unlock code
+/firmware/**/Debug/
+/firmware/**/Release/
+.vs/
+*.hex
+*.eep
 
 # --- Build output / IDE ---
 .gradle/
