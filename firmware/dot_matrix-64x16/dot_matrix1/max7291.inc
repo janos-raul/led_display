@@ -3495,7 +3495,7 @@ ldi zl,byte3(ascii_table16*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table16*2)
 ldi zl,low(ascii_table16*2)
-ldi temp4,97
+ldi temp4,103
 searchd_ch:
 elpm temp,z
 cp temp2,temp
@@ -3524,7 +3524,7 @@ ldi zl,byte3(ascii_table16*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table16*2)
 ldi zl,low(ascii_table16*2)
-ldi temp4,97
+ldi temp4,103
 searchd_chr:
 elpm temp,z
 cp temp2,temp
@@ -4845,7 +4845,7 @@ ldi zl,byte3(ascii_table*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table*2)
 ldi zl,low(ascii_table*2)
-ldi temp4,97
+ldi temp4,103
 search2_chr:
 elpm temp,z
 cp temp2,temp
@@ -4876,7 +4876,7 @@ ldi zl,byte3(ascii_table*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table*2)
 ldi zl,low(ascii_table*2)
-ldi temp4,97
+ldi temp4,103
 search4_ch:
 elpm temp,z
 cp temp2,temp
@@ -5065,7 +5065,7 @@ ldi ZL, byte3(ascii_table16*2) ; Initialize Z-pointer
 out RAMPZ, ZL
 ldi ZH, high(ascii_table16*2)
 ldi ZL, low(ascii_table16*2)
-ldi temp3,97
+ldi temp3,103
 search_chr16:
 elpm temp2,z
 cp temp,temp2
@@ -5400,7 +5400,7 @@ ldi zl,byte3(ascii_table*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table*2)
 ldi zl,low(ascii_table*2)
-ldi temp4,97
+ldi temp4,103
 searchstr_ch:
 elpm temp,z
 cp temp2,temp

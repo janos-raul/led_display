@@ -1,28 +1,23 @@
 package app.leddisplay.protocol
 
 /**
- * Text as typed by the user, where a heart and a smiley may appear as real symbols.
+ * Text as typed by the user, where every [Symbol] appears as a real emoji.
  *
- * The firmware translates them in every text (Line 1 and Line 2 since version 1.9): E2 means heart
- * and skips the next 5 bytes, "??" means smiley. Its length limits count the symbols shown, not
- * the bytes sent.
+ * The firmware translates them in every text (Line 1 and Line 2 since version 1.9). Its length
+ * limits count the symbols shown, not the bytes sent.
  */
 object DisplayText {
-    const val HEART = "\u2764"
-    const val SMILEY = "\uD83D\uDE42"
-
-    /** The display has one heart and one smiley, so similar ones from the keyboard become those. */
-    private val HEARTS = setOf(0x2764, 0x2665, 0x1F5A4, 0x1F90D, 0x1F90E, 0x1F9E1) + (0x1F493..0x1F49C)
-    private val SMILEYS = setOf(0x263A, 0x1F642) + (0x1F600..0x1F60A)
-
     enum class Problem { UNSUPPORTED, TOO_LONG }
 
     class Accepted(val text: String, val problem: Problem?)
 
-    fun hasSymbols(text: String) = HEART in text || SMILEY in text
+    fun hasSymbols(text: String) = Symbol.entries.any { it.text in text }
 
     /** How many places on the display [text] takes. */
-    fun length(text: String): Int = text.replace(SMILEY, "??").replace("??", "?").length
+    fun length(text: String): Int {
+        val shown = text.replace(Symbol.SMILEY.text, "??").replace("??", "?")
+        return shown.codePointCount(0, shown.length)
+    }
 
     /** Both limits: what the mode can show and what fits into the receive buffer. */
     fun fits(text: String, target: TextTarget?): Boolean {
@@ -42,12 +37,9 @@ object DisplayText {
             i += Character.charCount(code)
             // Invisible "show as emoji" mark that keyboards add, for example after a heart.
             if (code == 0xFE0F) continue
-            val piece = when (code) {
-                in HEARTS -> HEART
-                in SMILEYS -> SMILEY
-                else -> String(Character.toChars(code))
-            }
-            if (piece != HEART && piece != SMILEY && !Framing.isSupported(piece[0])) {
+            val symbol = Symbol.similarTo(code)
+            val piece = symbol?.text ?: String(Character.toChars(code))
+            if (symbol == null && !Framing.isSupported(piece[0])) {
                 problem = Problem.UNSUPPORTED
                 continue
             }

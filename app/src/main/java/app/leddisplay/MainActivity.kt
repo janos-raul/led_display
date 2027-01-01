@@ -20,6 +20,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
@@ -28,6 +29,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.leddisplay.bluetooth.BluetoothPermissions
 import app.leddisplay.databinding.ActivityMainBinding
+import app.leddisplay.databinding.EmojiButtonBinding
 import app.leddisplay.protocol.Commands
 import app.leddisplay.protocol.Direction
 import app.leddisplay.protocol.DisplayLine
@@ -35,6 +37,7 @@ import app.leddisplay.protocol.DisplayText
 import app.leddisplay.protocol.Framing
 import app.leddisplay.protocol.LineFunction
 import app.leddisplay.protocol.Outgoing
+import app.leddisplay.protocol.Symbol
 import app.leddisplay.protocol.TextTarget
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
@@ -188,8 +191,14 @@ open class MainActivity : AppCompatActivity() {
             }
         }
         ui.send.setOnClickListener { sendText() }
-        ui.heart.setOnClickListener { insert(DisplayText.HEART) }
-        ui.smiley.setOnClickListener { insert(DisplayText.SMILEY) }
+        ui.emoji.setOnClickListener { ui.emojiRow.isVisible = !ui.emojiRow.isVisible }
+        val names = resources.getStringArray(R.array.insert_emoji)
+        for (symbol in Symbol.entries) {
+            val button = EmojiButtonBinding.inflate(layoutInflater, ui.emojiRow, true).root
+            button.text = symbol.text
+            button.contentDescription = names[symbol.ordinal]
+            button.setOnClickListener { insert(symbol.text) }
+        }
     }
 
     private fun insert(symbol: String) {
@@ -358,8 +367,9 @@ open class MainActivity : AppCompatActivity() {
         val free = state.phase == Phase.IDLE || state.phase == Phase.FOUND
         listOf(
             info, clear, readProgram, program, test, reset, device, target,
-            brightness, speed, duration, text, send, heart, smiley,
+            brightness, speed, duration, text, send, emoji,
         ).forEach { it.isEnabled = connected }
+        emojiRow.children.forEach { it.isEnabled = connected }
         scan.isEnabled = free
         bleSwitch.isEnabled = free
         connect.isEnabled = state.phase == Phase.FOUND

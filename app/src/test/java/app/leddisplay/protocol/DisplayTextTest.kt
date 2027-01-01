@@ -1,8 +1,6 @@
 package app.leddisplay.protocol
 
-import app.leddisplay.protocol.DisplayText.HEART
 import app.leddisplay.protocol.DisplayText.Problem
-import app.leddisplay.protocol.DisplayText.SMILEY
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,7 +8,11 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private val HEART = Symbol.HEART.text
+private val SMILEY = Symbol.SMILEY.text
+
 class DisplayTextTest {
+    private val allSymbols = Symbol.entries.joinToString("") { it.text }
     private val program = TextTarget.Program(1)
     private val static2x16 = TextTarget.Static(DisplayLine.BOTH)
     private val scroll2x16 = TextTarget.Scroll(DisplayLine.BOTH, Direction.LEFT)
@@ -47,7 +49,30 @@ class DisplayTextTest {
     }
 
     @Test
+    fun firmwareReadsBackEverySymbol() {
+        val codes = (0xE2..0xE9).toList()
+        assertEquals(codes, Symbol.entries.map { it.fontCode })
+        assertEquals(codes, firmware(encode(program, allSymbols), 10))
+        assertEquals(codes, firmware(encode(TextTarget.Static(DisplayLine.LINE_1), allSymbols), 6))
+        assertEquals(8, DisplayText.length(allSymbols))
+        val reply = ByteArray(codes.size) { codes[it].toByte() }
+        assertEquals(listOf(Reply.Text(allSymbols)), ReplyParser().feed(reply))
+    }
+
+    @Test
+    fun newSymbolsNeedOnlyOneByte() {
+        for (symbol in Symbol.entries.drop(2)) {
+            val text = DisplayText.accept("", symbol.text.repeat(300), "", program).text
+            assertEquals(199, DisplayText.length(text))
+            assertEquals(10 + 199 + 2, encode(program, text).size)
+        }
+    }
+
+    @Test
     fun symbolsAreRefusedInOtherCommands() {
+        for (symbol in Symbol.entries) {
+            assertThrows(IllegalArgumentException::class.java) { Framing.encode("x${symbol.text}") }
+        }
         assertThrows(IllegalArgumentException::class.java) { Framing.encode("x$HEART") }
     }
 
@@ -115,7 +140,7 @@ class DisplayTextTest {
     }
 
     @Test
-    fun similarKeyboardEmojisBecomeTheTwoOfTheDisplay() {
+    fun similarKeyboardEmojisBecomeTheOnesOfTheDisplay() {
         for (heart in listOf("\u2665", "\u2764\uFE0F", "\uD83D\uDC96", "\uD83D\uDC99", "\uD83E\uDDE1")) {
             assertEquals(HEART, DisplayText.accept("", heart, "", scroll2x16).text)
         }
@@ -124,6 +149,16 @@ class DisplayTextTest {
             assertEquals(SMILEY, accepted.text)
             assertEquals(null, accepted.problem)
             assertEquals(SMILEY, DisplayText.accept("", face, "", line1).text)
+        }
+    }
+
+    @Test
+    fun everySymbolCanBeTyped() {
+        val accepted = DisplayText.accept("", Symbol.entries.joinToString("") { it.text + "\uFE0F" }, "", line1)
+        assertEquals(allSymbols, accepted.text)
+        assertEquals(null, accepted.problem)
+        for (symbol in Symbol.entries) for (code in symbol.similar) {
+            assertEquals(symbol, Symbol.similarTo(code))
         }
     }
 

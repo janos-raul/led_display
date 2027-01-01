@@ -317,23 +317,11 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/heart"
+                android:id="@+id/emoji"
                 style="@style/PanelButton"
                 android:layout_width="52dp"
                 android:layout_weight="0"
-                android:contentDescription="@string/insert_heart"
-                android:minWidth="0dp"
-                android:text="❤"
-                android:textColor="@color/led"
-                android:textSize="18sp"
-                tools:ignore="HardcodedText" />
-
-            <Button
-                android:id="@+id/smiley"
-                style="@style/PanelButton"
-                android:layout_width="52dp"
-                android:layout_weight="0"
-                android:contentDescription="@string/insert_smiley"
+                android:contentDescription="@string/emojis"
                 android:minWidth="0dp"
                 android:text="🙂"
                 android:textColor="@color/led"
@@ -350,6 +338,13 @@
                 android:textColor="@color/text_dim"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/emojiRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/smileyHint"
