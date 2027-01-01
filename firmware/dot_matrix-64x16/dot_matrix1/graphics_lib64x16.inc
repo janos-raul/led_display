@@ -827,7 +827,7 @@ intro_same:
     brne intro_row
     ret
 
-; 2 x 8 characters, keep the version the same as in table_bluver
+; 2 x 8 characters, first two parts of the version in table_bluver
 intro_text:
 .db "LED  1.9 Display"
 

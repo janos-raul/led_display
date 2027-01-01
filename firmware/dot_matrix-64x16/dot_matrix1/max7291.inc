@@ -5477,15 +5477,16 @@ ldi temp,0x07
 sts max7291_data,temp
 call send_16b16
 call dsp_en
-ldi temp,0x0c ;shutdown
-sts max7291_adr,temp
-ldi temp,0x01
-sts max7291_data,temp
-call send_16b16
-call dsp_en
 ldi temp,0x0f ;test mode
 sts max7291_adr,temp
 ldi temp,0x00
+sts max7291_data,temp
+call send_16b16
+call dsp_en
+call dsp_clr		;the chips start with random data, clear it before they are switched on
+ldi temp,0x0c ;shutdown
+sts max7291_adr,temp
+ldi temp,0x01
 sts max7291_data,temp
 call send_16b16
 call dsp_en

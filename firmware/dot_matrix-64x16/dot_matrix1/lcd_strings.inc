@@ -25,7 +25,7 @@ table_201err:
 table_err201blu:
 .db 0X0D,0X0A,"-ERROR-201!",0X0D,0X0A,"-please check:",0X0D,0X0A,"-min char count/line !",0X0D,0X0A,"-enable <CR> + <LF> cmd ending !",0X0D,0X0A,"janos.szabo@gmail.com +40749476260",0X0D,0X0A,0x0ff
 table_bluver:
-.db "LED Display 64x16p",0X0D,0X0A,"VERSION: 1.9-2027|max char count = 200/line",0X0D,0X0A,"CPU: ATMega1284P @ 20Mhz",0X0D,0X0A,"janos.szabo@gmail.com +40749476260",0X0D,0X0A,0x0ff
+.db "LED Display 64x16p",0X0D,0X0A,"VERSION: 1.9.1-2027|max char count = 200/line",0X0D,0X0A,"CPU: ATMega1284P @ 20Mhz",0X0D,0X0A,"janos.szabo@gmail.com +40749476260",0X0D,0X0A,0x0ff
 table_blucmderr:
 .db "-cmd ERROR !",0X0D,0X0A,0xff
 table_blureset:
