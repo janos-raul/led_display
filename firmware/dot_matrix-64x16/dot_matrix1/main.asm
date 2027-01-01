@@ -2614,6 +2614,13 @@ call send_okbl
 call send_reset
 delayms20 25
 jmp res_wait
+; after Display Info and Display Test: show the saved mode again
+; a running program ends, because its text buffer gets reloaded
+dsp_restore:
+call mode_chg
+call dsp_clr
+call load_mem_dsp
+ret
 soft_test_exe:     ;***********************************************
 call send_okbl
 call print_wday
@@ -2622,7 +2629,7 @@ call draw_rects
 call draw_olympic_rings
 call dsp_sftest
 delay 15
-call dsp_clr
+call dsp_restore
 ret
 sum_exec:
 ldi xl,low(sumee)
@@ -2653,7 +2660,7 @@ ret
 version_exe:
 call send_version
 delay 10
-call dsp_clr
+call dsp_restore
 ret
 no_string_exe:
 call send_erbl
