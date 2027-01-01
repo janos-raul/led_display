@@ -808,7 +808,7 @@ breq p1_prg_exe
 ret
 
 p1_prg_exe:
-call print_wday
+;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -891,7 +891,7 @@ breq p2_prg_exe
 ret
 
 p2_prg_exe:
-call print_wday
+;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -974,7 +974,7 @@ breq p3_prg_exe
 ret
 
 p3_prg_exe:
-call print_wday
+;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -1057,7 +1057,7 @@ breq p4_prg_exe
 ret
 
 p4_prg_exe:
-call print_wday
+;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
