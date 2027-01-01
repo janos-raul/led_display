@@ -7,6 +7,10 @@ An Android app and AVR firmware for a 64x16 pixel LED matrix display, controlled
 
 **[Get the Android app on Google Play](https://play.google.com/store/apps/details?id=appinventor.ai_janos_szabo.LED_MATRIX_BLE)**
 
+[![Static text and heart on line 1, emojis scrolling on line 2](docs/images/emojis.jpg)](docs/DEMO.md)
+
+**[See it in action: pictures of the real display](docs/DEMO.md)**
+
 ## Supported display
 
 The firmware works with **16 LED modules in 2 rows of 8**.
