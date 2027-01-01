@@ -125,6 +125,7 @@ The display can also be controlled from any Bluetooth serial terminal. Every com
 | `?` | Display info |
 | `x` | Clear the display |
 | `t` | Display test, about 50 seconds; any other command ends it |
+| `v` | Visualization (firmware 2.0): moving lines and waves, taking turns. Send it again for the other effect. It ends with `x`, `t`, `?` or any `ln` command |
 | `r` | Reset |
 | `y` | Read the brightness |
 | `i=NN` | Set the brightness, 00 to 14 |

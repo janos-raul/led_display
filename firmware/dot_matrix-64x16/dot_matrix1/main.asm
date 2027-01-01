@@ -581,6 +581,9 @@ call temp_load
 main:
 call gps_rxok
 call gps_time_sync
+lds temp,flag_reg3
+sbrc temp,vis_f
+jmp main_vis
 call refresh_screen
 call blu_rxok
 
@@ -623,6 +626,17 @@ call p4_prg
 call temp_update
 call ln_effect_en
 
+jmp main
+
+main_vis:				;visualization is on, it draws instead of the saved mode
+call vis_frame
+call blu_rxok
+call def_prg
+call p1_prg
+call p2_prg
+call p3_prg
+call p4_prg
+call ln_effect_en
 jmp main
 
 
@@ -2292,9 +2306,28 @@ ret
 cbr temp,0x08
 sts flag_reg2,temp
 sbi portb,led_
+lds temp,flag_reg3
+sbrs temp,vis_f
+jmp blu_cmd
+lds temp,blu_buf		;these end the visualization first
+cpi temp,'t'
+breq blu_vis_off
+cpi temp,'x'
+breq blu_vis_off
+cpi temp,'?'
+breq blu_vis_off
+cpi temp,'l'
+brne blu_cmd
+blu_vis_off:
+call vis_off
+blu_cmd:
 ldi zl,low(blu_buf)
 ldi zh,high(blu_buf)
 ld temp,z+
+cpi temp,'v'
+brne no_vis
+jmp vis_exe
+no_vis:
 cpi temp,'t'
 breq soft_test
 cpi temp,'r'
@@ -8467,6 +8500,7 @@ ret
 .include "ascii_table.inc"
 .include "image_table.inc"
 .include "graphics_lib64x16.inc"
+.include "visual.inc"
 
 .include "eeprom_seg.inc"
 

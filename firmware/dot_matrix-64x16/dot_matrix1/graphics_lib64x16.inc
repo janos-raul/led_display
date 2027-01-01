@@ -601,6 +601,9 @@ dlb_continue:
     ; Calculate 2*err ONCE for both checks
     mov y1, x1
     lsl y1              ; y1 = 2*err
+    brvc dlb_err_ok     ; more than 127 (long flat line): 127 gives the same result
+    ldi y1, 127
+dlb_err_ok:
 
     ; Check if 2*err > -dy (should we step in X?)
     neg temph           ; -dy
@@ -829,7 +832,7 @@ intro_same:
 
 ; 2 x 8 characters, first two parts of the version in table_bluver
 intro_text:
-.db "LED  1.9 Display"
+.db "LED  2.0 Display"
 
 ;------------------------------------------------------------------------------
 ; FUNCTION: display_test
