@@ -1,0 +1,22 @@
+# --- Secrets and private source material: NEVER commit ---
+*.keystore
+*.jks
+*.p12
+keystore.properties
+# Original App Inventor project, keystore and original icon JPG (contains GPS data)
+/aia/
+*.aia
+IMG_icon3.jpg
+# Firmware: read only reference, contains a password and contact data
+/firmware/
+
+# --- Build output / IDE ---
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+.DS_Store

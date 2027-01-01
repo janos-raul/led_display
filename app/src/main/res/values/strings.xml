@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LED Display</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="next">Continue</string>
+
+    <string name="display_info">Display Info</string>
+    <string name="display_clear">Display Clear</string>
+    <string name="read_program">Read Program</string>
+    <string name="program">Program</string>
+    <string name="scan">Scan</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="ble_on">BLE  ON</string>
+    <string name="ble_off">BLE OFF</string>
+    <string name="display_test">Display Test</string>
+    <string name="device_reset">Device Reset</string>
+    <string name="device">Device</string>
+    <string name="quit">Quit !</string>
+    <string name="send">Send text</string>
+
+    <string name="not_connected">Bluetooth Not Connected !</string>
+    <string name="scanning">Scanning…</string>
+    <string name="found">Found Bluetooth devices !</string>
+    <string name="select_device">Select Bluetooth device !</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connected_to">Connected to: %1$s</string>
+    <string name="unknown_device">- unknown device (%1$s)</string>
+
+    <string name="set_brightness">Set Display Brightness</string>
+    <string name="text_speed">Text scrolling speed</string>
+    <string name="program_duration">Program duration</string>
+    <string name="terminal_hint">-terminal</string>
+    <string name="default_text">"    LED Display !    "</string>
+    <string name="counter">%1$d / %2$d</string>
+    <string name="counter_min">%1$d / %2$d (at least %3$d)</string>
+
+    <string name="select_line">Select Line &amp; Text</string>
+    <string name="select_program">Select Program</string>
+    <string name="configure_device">Configure Device</string>
+    <string name="device_information">Device Information</string>
+    <string name="program_enabled">Program %1$d Enabled:</string>
+    <string name="program_disabled">Program %1$d DISABLED !</string>
+    <string name="custom_command">Enter custom Command:</string>
+
+    <string name="about_title">About Led Display</string>
+    <string name="about_text">Led Display uses Bluetooth for communication with device for changing parameters and updating text messages.</string>
+
+    <string name="message_error">Message ERROR !</string>
+    <string name="length_error">Message length ERROR !</string>
+    <string name="connection_error">Connection ERROR !</string>
+    <string name="select_line_first">Choose a line or a program for this text first.</string>
+    <string name="too_short">The text has %1$d characters. This mode needs at least %2$d. You can add spaces.</string>
+    <string name="too_long">The text has %1$d characters. This mode allows at most %3$d.</string>
+    <string name="text_limit">This mode allows at most %1$d characters.</string>
+    <string name="unsupported_char">The display cannot show this character. Use plain letters without accents, digits and common symbols, on one line.</string>
+    <string name="speed_range">Display text speed must be %1$d - %2$d. It was set to %3$d. Nothing was sent.</string>
+    <string name="duration_range">Program duration must be %1$d - %2$d. It was set to %3$d. Nothing was sent.</string>
+
+    <string name="no_bluetooth">This phone has no Bluetooth.</string>
+    <string name="incompatible">Incompatible Device !</string>
+    <string name="nothing_found">No Bluetooth device found. Check that the display is on and in range.</string>
+    <string name="nothing_found_location">No Bluetooth device found. Check that the display is on and in range, and turn on Location: this Android version needs it to find Bluetooth devices.</string>
+    <string name="nothing_paired">No paired device. Pair the display in the Bluetooth settings of the phone first.</string>
+    <string name="scan_failed">The scan could not start. Wait half a minute and try again.</string>
+    <string name="connect_failed">Bluetooth connection failed. Please try again. In classic mode the device must be paired first.</string>
+    <string name="connection_lost">The connection to the display was lost.</string>
+    <string name="permission_title">Permission needed</string>
+    <string name="permission_location_why">This Android version only lets apps search for Bluetooth devices with the location permission. This app uses it only to find your display. It never reads or stores your location.</string>
+    <string name="permission_location_denied">Without this permission the app cannot search for BLE displays on this Android version. You can allow it in the app settings.</string>
+    <string name="permission_bluetooth_denied">The app needs the "Nearby devices" permission to connect to the display. You can allow it in the app settings.</string>
+
+    <string-array name="info_items">
+        <item>-Display Hardware Info</item>
+        <item>-Display Software Info</item>
+        <item>-Custom Cmd</item>
+        <item>-Website</item>
+    </string-array>
+    <string-array name="program_items">
+        <item>-Program 1:enable</item>
+        <item>-Program 1:disable</item>
+        <item>-Program 2:enable</item>
+        <item>-Program 2:disable</item>
+        <item>-Program 3:enable</item>
+        <item>-Program 3:disable</item>
+        <item>-Program 4:enable</item>
+        <item>-Program 4:disable</item>
+        <item>-Set Time</item>
+    </string-array>
+    <string-array name="line_items">
+        <item>-Line 1 scroll right&gt;&gt;</item>
+        <item>-Line 1 scroll left&lt;&lt;</item>
+        <item>-Line 1 Text</item>
+        <item>-Line 2 scroll right&gt;&gt;</item>
+        <item>-Line 2 scroll left&lt;&lt;</item>
+        <item>-Line 2 Text</item>
+        <item>-Line 2x16 scroll right&gt;&gt;</item>
+        <item>-Line 2x16 scroll left&lt;&lt;</item>
+        <item>-Line 2x16 Text</item>
+    </string-array>
+    <string-array name="device_items">
+        <item>-Line 1:clock</item>
+        <item>-Line 1:date</item>
+        <item>-Line 1:temp</item>
+        <item>-Line 2:clock</item>
+        <item>-Line 2:date</item>
+        <item>-Line 2:temp</item>
+        <item>-Line 1 effect</item>
+        <item>-Line 1 invert</item>
+        <item>-Line 2 effect</item>
+        <item>-Line 2 invert</item>
+        <item>-Clock Summer DLS</item>
+        <item>-Clock Winter DLS</item>
+    </string-array>
+    <string-array name="device_selected">
+        <item>Line 1 Clock Selected !</item>
+        <item>Line 1 Date Selected !</item>
+        <item>Line 1 Temperature Selected !</item>
+        <item>Line 2 Clock Selected !</item>
+        <item>Line 2 Date Selected !</item>
+        <item>Line 2 Temperature Selected !</item>
+        <item>Line 1 Effect Selected !</item>
+        <item>Line 1 Inverted Text Selected !</item>
+        <item>Line 2 Effect Selected !</item>
+        <item>Line 2 Inverted Text Selected !</item>
+        <item>Clock Summer DLS Selected !</item>
+        <item>Clock Winter DLS Selected !</item>
+    </string-array>
+</resources>

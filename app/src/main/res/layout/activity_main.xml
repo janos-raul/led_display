@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/panel"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/info"
+                    style="@style/PanelButton"
+                    android:text="@string/display_info" />
+
+                <Button
+                    android:id="@+id/clear"
+                    style="@style/PanelButton"
+                    android:text="@string/display_clear" />
+
+                <Button
+                    android:id="@+id/readProgram"
+                    style="@style/PanelButton"
+                    android:text="@string/read_program" />
+
+                <Button
+                    android:id="@+id/program"
+                    style="@style/PanelButton"
+                    android:text="@string/program" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/scan"
+                    style="@style/PanelButton"
+                    android:text="@string/scan" />
+
+                <Button
+                    android:id="@+id/connect"
+                    style="@style/PanelButton"
+                    android:text="@string/connect" />
+
+                <Button
+                    android:id="@+id/disconnect"
+                    style="@style/PanelButton"
+                    android:text="@string/disconnect" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/bleSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:checked="true"
+                    android:text="@string/ble_on"
+                    android:textColor="@color/green"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/test"
+                    style="@style/PanelButton"
+                    android:text="@string/display_test" />
+
+                <Button
+                    android:id="@+id/reset"
+                    style="@style/PanelButton"
+                    android:text="@string/device_reset" />
+
+                <Button
+                    android:id="@+id/device"
+                    style="@style/PanelButton"
+                    android:text="@string/device" />
+
+                <Button
+                    android:id="@+id/quit"
+                    style="@style/PanelButton"
+                    android:text="@string/quit" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/panel"
+            android:gravity="center"
+            android:text="@string/not_connected"
+            android:textColor="@color/red"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center"
+            android:labelFor="@id/brightness"
+            android:text="@string/set_brightness"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/brightness"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:max="14"
+            android:progress="3" />
+
+        <Button
+            android:id="@+id/target"
+            style="@style/PanelButton"
+            android:layout_marginHorizontal="3dp"
+            android:layout_marginTop="5dp"
+            android:text="@string/select_line"
+            android:textSize="20sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="1dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:labelFor="@id/speed"
+                    android:text="@string/text_speed"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/speed"
+                    style="@style/NumberField"
+                    android:importantForAutofill="no"
+                    android:text="20"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="1dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:labelFor="@id/duration"
+                    android:text="@string/program_duration"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/duration"
+                    style="@style/NumberField"
+                    android:importantForAutofill="no"
+                    android:text="5"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="3dp">
+
+            <EditText
+                android:id="@+id/text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@color/black"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:labelFor="@id/text"
+                android:maxLines="6"
+                android:minHeight="55dp"
+                android:padding="6dp"
+                android:text="@string/default_text"
+                android:textColor="@color/red"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:ignore="LabelFor" />
+
+            <ImageButton
+                android:id="@+id/send"
+                android:layout_width="55dp"
+                android:layout_height="55dp"
+                android:layout_marginStart="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/send"
+                android:scaleType="fitCenter"
+                android:src="@drawable/send" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/counter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="6dp"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+        <ScrollView
+            android:id="@+id/terminalScroll"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="5dp"
+            android:background="@color/black"
+            android:nestedScrollingEnabled="true">
+
+            <TextView
+                android:id="@+id/terminal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/terminal_hint"
+                android:padding="6dp"
+                android:textColor="@color/green"
+                android:textColorHint="#FF338833"
+                android:textIsSelectable="true"
+                android:textSize="16sp"
+                android:textStyle="bold|italic" />
+        </ScrollView>
+    </LinearLayout>
+</ScrollView>
