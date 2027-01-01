@@ -1800,6 +1800,7 @@ ret
 sumt_check:
 lds temp,flag_reg4
 sbr temp,0x80
+cbr temp,0x40		;clear wint_done, ready for the next change
 sts flag_reg4,temp
 sumt_exe:
 ldi xl,low(sumee)
@@ -1812,6 +1813,7 @@ ret
 wint_check:
 lds temp,flag_reg4
 sbr temp,0x40
+cbr temp,0x80		;clear sumt_done, ready for the next change
 sts flag_reg4,temp
 wint_exe:
 ldi xl,low(sumee)
