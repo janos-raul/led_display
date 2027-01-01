@@ -10,6 +10,8 @@ object Commands {
     const val READ_PROGRAMS = "pc"
     const val SUMMER_TIME = "s"
     const val WINTER_TIME = "w"
+    /** Firmware 2.0 or newer. Sent again it switches to the other effect. */
+    const val VISUALIZATION = "v"
 
     val SPEED_RANGE = 1..99
     val DURATION_RANGE = 1..14

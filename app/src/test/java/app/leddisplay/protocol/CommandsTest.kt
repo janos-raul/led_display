@@ -12,10 +12,11 @@ class CommandsTest {
     @Test
     fun simpleCommands() {
         assertEquals(
-            listOf("y", "?", "x", "t", "r", "pc", "s", "w"),
+            listOf("y", "?", "x", "t", "r", "pc", "s", "w", "v"),
             listOf(
                 Commands.SYNC, Commands.INFO, Commands.CLEAR, Commands.TEST, Commands.RESET,
                 Commands.READ_PROGRAMS, Commands.SUMMER_TIME, Commands.WINTER_TIME,
+                Commands.VISUALIZATION,
             ),
         )
     }

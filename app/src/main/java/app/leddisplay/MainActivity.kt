@@ -280,7 +280,8 @@ open class MainActivity : AppCompatActivity() {
             8 -> Commands.lineFunction(2, LineFunction.EFFECT)
             9 -> Commands.lineFunction(2, LineFunction.INVERT)
             10 -> Commands.SUMMER_TIME
-            else -> Commands.WINTER_TIME
+            11 -> Commands.WINTER_TIME
+            else -> Commands.VISUALIZATION
         }
         model.send(Outgoing.short(command))
         model.setTarget(null, resources.getStringArray(R.array.device_selected)[item])
@@ -480,7 +481,7 @@ open class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val WEBSITE = "https://sites.google.com/view/led-text-displays/home"
+        const val WEBSITE = "https://janos-raul.github.io/led_display/"
         const val GITHUB = "https://github.com/janos-raul/led_display"
     }
 }

@@ -22,8 +22,8 @@ android {
         minSdk = 24
         // Required by Google Play for updates since 31 August 2026.
         targetSdk = 36
-        versionCode = 51
-        versionName = "3.0"
+        versionCode = 52
+        versionName = "3.1"
     }
 
     signingConfigs {
