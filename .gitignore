@@ -3,7 +3,7 @@
 *.jks
 *.p12
 keystore.properties
-# Original App Inventor project, keystore and original icon JPG (contains GPS data)
+# Original App Inventor project and original icon JPG (contains GPS data)
 /aia/
 *.aia
 IMG_icon3.jpg
