@@ -5,7 +5,8 @@ Everything needed to make the boards of the 64x16 display. You need **one contro
 | | Controller board | LED board |
 |---|---|---|
 | Schematic | [PDF](controller/schematic.pdf) | [PDF](led-board/schematic.pdf) |
-| Gerber files for a PCB manufacturer | [gerbers.zip](controller/gerbers.zip) | [gerbers.zip](led-board/gerbers.zip) |
+| Gerber files, rev 02 (not built yet) | [gerbers.zip](controller/gerbers.zip) | [gerbers.zip](led-board/gerbers.zip) |
+| Gerber files, VER 01 (built, works) | [gerbers-ver01.zip](controller/gerbers-ver01.zip) | [gerbers-ver01.zip](led-board/gerbers-ver01.zip) |
 | KiCad project | [controller/](controller) | [led-board/](led-board) |
 | Size, 2 layers, 1.6 mm | 142 x 106 mm | 239 x 59 mm |
 
@@ -13,13 +14,20 @@ The KiCad files were saved with KiCad 9 and need that version or newer.
 
 > **Warning:** the controller board carries mains voltage at J5 and at the power module U1.
 
-## Gerber files and KiCad files
+## Board versions
 
-The Gerber files are from February 2023. The KiCad files are a later revision with changes to the layout. The circuit is the same in both, except:
+| | rev 02 | VER 01 |
+|---|---|---|
+| Gerber files | `gerbers.zip` | `gerbers-ver01.zip` |
+| KiCad files and PDF schematics | yes | no |
+| Built | **not yet**, only checked in KiCad | yes, works |
 
-- **Connector numbering:** in the KiCad files, the pins of the GPS, DS18B20 and LINE connectors on the controller are numbered from the other end. The signals are in the same places on the board, so **follow the names printed on the board, not the pin numbers**.
-- **R3**, the reset pull-up, is 10k in the KiCad files and 220 Ω in the PDF.
-- **R2**, the DS18B20 pull-up, is 3.3k in the PDF and on the board, but 1k in the KiCad schematic.
+Both versions have the same connections. What changed in rev 02:
+
+- **Controller:** the screw terminals were drawn the wrong way round and are now turned, with larger pads. Some tracks moved.
+- **LED board:** capacitors C3 and C9 moved slightly.
+
+On the controller, the pins of the GPS, DS18B20 and LINE terminals are numbered from the other end in rev 02. The signals are in the same places on both boards, so **follow the names printed on the board, not the pin numbers**. The controller has its version printed next to the KiCad logo.
 
 Some 3D models, such as those of the screw terminals and the L7805, are not included, so these parts are missing in the 3D view of KiCad.
 
@@ -34,7 +42,7 @@ Some 3D models, such as those of the screw terminals and the L7805, are not incl
 | 1 | Crystal 20 MHz | SMD | Y1 |
 | 1 | LED 5 mm | through hole | D1 |
 | 29 | Resistor 220 Ω | 1206 | R1, R4 to R31 |
-| 1 | Resistor 3.3k | 1206 | R2 |
+| 1 | Resistor 1k | 1206 | R2 |
 | 1 | Resistor 10k | 1206 | R3 |
 | 10 | Capacitor 100 nF | 1206 | C3, C4, C6, C7, C8, C10, C11, C12, C14, C15 |
 | 1 | Capacitor 10 nF | 1206 | C5 |

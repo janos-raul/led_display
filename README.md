@@ -63,7 +63,7 @@ The display is built from one controller board and four LED boards, two for each
 | EN (select) | EN |
 | GND | GND, next to EN |
 
-The names are printed on the boards. Follow them and not the pin numbers, which differ between the schematic and the KiCad files.
+The names are printed on the boards. Follow them and not the pin numbers, which differ between the two versions of the controller board.
 
 J1 is the input of an LED board and J2 the output. Connect J2 of the first board in a row to J1 of the second, signal by signal; this also passes on the 12 V.
 
