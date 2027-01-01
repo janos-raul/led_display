@@ -2676,7 +2676,9 @@ ldi temp,'='
 st y+,temp
 push yh
 push yl
-lds temp,dsp_i
+ldi xh,high(table_dspi)	;saved value, the effect changes dsp_i
+ldi xl,low(table_dspi)
+call eeprom_read
 	clr fbin2
 	clr fbin1
 	mov fbin0,temp
@@ -5397,6 +5399,26 @@ ldi xh,high(table_dsp_datereg)
 ldi xl,low(table_dsp_datereg)
 call eeprom_write
 ret
+; effect switched: lines without effect go back to the saved brightness
+eff_restore:
+ldi temp,0x0a			;intensity
+sts max7291_adr,temp
+ldi xh,high(table_dspi)
+ldi xl,low(table_dspi)
+call eeprom_read
+sts max7291_data,temp
+lds temp2,dsp_effreg
+andi temp2,0xc0			;ln1-2 effect
+brne eff_rest_ln
+sts dsp_i,temp			;no effect left
+eff_rest_ln:
+call send_16b16
+lds temp,dsp_effreg
+sbrs temp,ln1_eff
+call ln1_en
+sbrs temp,ln2_eff
+call ln2_en
+ret
 ln1_efexe:
 call send_okbl
 lds temp,dsp_effreg
@@ -5410,6 +5432,7 @@ sts dsp_effreg,temp
 ldi xh,high(table_dsp_effreg)
 ldi xl,low(table_dsp_effreg)
 call eeprom_write
+call eff_restore
 ret
 ln1_invexe:
 call send_okbl
@@ -6083,6 +6106,7 @@ sts dsp_effreg,temp
 ldi xh,high(table_dsp_effreg)
 ldi xl,low(table_dsp_effreg)
 call eeprom_write
+call eff_restore
 ret
 ln2_invexe:
 call send_okbl
