@@ -170,6 +170,11 @@
                             android:text="@string/device_reset" />
 
                         <Button
+                            android:id="@+id/help"
+                            style="@style/PanelButton"
+                            android:text="@string/help" />
+
+                        <Button
                             android:id="@+id/quit"
                             style="@style/PanelButton"
                             android:text="@string/quit" />

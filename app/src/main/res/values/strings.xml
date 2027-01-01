@@ -46,6 +46,12 @@
     <string name="program_disabled">Program %1$d DISABLED !</string>
     <string name="custom_command">Enter custom Command:</string>
 
+    <string name="help">Help</string>
+    <string name="help_title">Help – version %1$s</string>
+    <string name="website">Website</string>
+    <string name="github">GitHub</string>
+    <string name="help_text"><b>Connect</b>\nSwitch the display on, tap Scan, then Connect, and choose your display. For displays with classic Bluetooth, pair the display in the Bluetooth settings of the phone, then turn BLE off here.\n\n<b>Send a text</b>\nTap Select Line &amp; Text and choose where the text goes. Line 1 and Line 2 are small text, 2x16 is large text over both lines. Write your text and tap the red button.\n\n<b>Speed</b>\nFrom 1 to 99. A lower number scrolls faster.\n\n<b>Emojis</b>\nThe smiley button below the text opens the emojis. If the display shows * instead, it needs firmware 1.9 or newer.\n\n<b>Programs</b>\nFour large texts that run every hour: program 1 at minute 0, program 2 at 15, program 3 at 30 and program 4 at 45. Program duration is the time in minutes.\n\n<b>Clock, date and temperature</b>\nTap Device to show them on a line. Effect and invert are there too, choose them again to turn them off. To set the clock from your phone, tap Program, then Set Time.\n\n<b>Display Test</b>\nChecks all LEDs. With firmware 1.9 or newer it takes about 50 seconds, and any other command stops it.\n\n<b>Device Reset</b>\nRestarts the display with scrolling text on both lines at the lowest brightness. Your texts stay saved.\n\n<b>Connection</b>\nThe app disconnects after 10 seconds in the background, so the display is ready for the next connection. If connecting fails, switch the display off and on.\n\n<b>Firmware and source code</b>\nTap GitHub for firmware downloads, instructions and pictures.</string>
+
     <string name="about_title">About Led Display</string>
     <string name="about_text">Led Display uses Bluetooth for communication with device for changing parameters and updating text messages.</string>
 

@@ -135,6 +135,7 @@ open class MainActivity : AppCompatActivity() {
         }
         ui.bleSwitch.setOnCheckedChangeListener { _, checked -> model.setBle(checked) }
         ui.quit.setOnClickListener { quit() }
+        ui.help.setOnClickListener { help() }
     }
 
     private fun scan() {
@@ -227,12 +228,25 @@ open class MainActivity : AppCompatActivity() {
             0 -> model.send(Outgoing.short(Commands.INFO))
             1 -> message(R.string.about_title, getString(R.string.about_text))
             2 -> customCommand()
-            3 -> try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE)))
-            } catch (_: ActivityNotFoundException) {
-                message(R.string.app_name, WEBSITE)
-            }
+            3 -> openLink(WEBSITE)
         }
+    }
+
+    private fun help() {
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.help_title, version))
+            .setMessage(getText(R.string.help_text))
+            .setPositiveButton(R.string.ok, null)
+            .setNegativeButton(R.string.website) { _, _ -> openLink(WEBSITE) }
+            .setNeutralButton(R.string.github) { _, _ -> openLink(GITHUB) }
+            .show()
+    }
+
+    private fun openLink(url: String) = try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: ActivityNotFoundException) {
+        message(R.string.app_name, url)
     }
 
     private fun program(item: Int) {
@@ -467,5 +481,6 @@ open class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val WEBSITE = "https://sites.google.com/view/led-text-displays/home"
+        const val GITHUB = "https://github.com/janos-raul/led_display"
     }
 }
