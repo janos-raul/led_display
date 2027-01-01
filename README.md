@@ -34,7 +34,21 @@ Download `led_display_64x16.hex` and `led_display_64x16.eep` from [Releases](htt
 avrdude -c usbasp -p m1284p -U flash:w:led_display_64x16.hex:i -U eeprom:w:led_display_64x16.eep:i
 ```
 
-The fuses must select the external 20 MHz crystal. Writing the EEPROM replaces the texts and settings saved on the display.
+On a new chip, set the fuses once:
+
+```
+avrdude -c usbasp -p m1284p -U lfuse:w:0xE7:m -U hfuse:w:0xD1:m -U efuse:w:0xFC:m
+```
+
+| Fuse | Value | Meaning |
+|---|---|---|
+| Low | `0xE7` | External full swing crystal, no clock division |
+| High | `0xD1` | JTAG off, ISP on, EEPROM kept on chip erase, no bootloader |
+| Extended | `0xFC` | Brown-out reset at 4.3 V |
+
+The 20 MHz crystal must be connected: with these fuses the chip does not run, and cannot be programmed again, without it.
+
+Writing the EEPROM replaces the texts and settings saved on the display.
 
 This build uses the default unlock code: send `psw0000` once to turn off the demo message described below.
 
