@@ -10,7 +10,7 @@ import app.leddisplay.protocol.Sender
 class DemoActivity : MainActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) model.connect("Demo display", ::DemoLink)
+        if (savedInstanceState == null) model.connect("LED Display", ::DemoLink)
     }
 }
 
@@ -33,9 +33,10 @@ private class DemoLink(private val listener: LinkListener) : Link {
         val reply = when {
             command == "y" -> "i=07"
             command.startsWith("i=") -> return
-            command == "?" -> "LED Display 64x16p\r\nVERSION: 1.8-2024|max char count = 200/line\r\n" +
+            command == "?" -> "LED Display 64x16p\r\nVERSION: 1.9-2027|max char count = 200/line\r\n" +
                 "CPU: ATMega1284P @ 20Mhz\r\n"
-            command == "pc" -> (1..4).joinToString("") { "P$it E 05 20 : |Program $it \u00E2 text|\r\n" }
+            command == "pc" -> listOf("Good morning \u00E6", "Back in 5 minutes \u00E9", "We love music \u00E8", "Thank you \u00E2")
+                .withIndex().joinToString("") { (i, text) -> "P${i + 1} E 05 20 : |$text|\r\n" }
             else -> "-OK !\r\n"
         }
         reply.toByteArray(Charsets.ISO_8859_1).toList().chunked(20).forEach {
