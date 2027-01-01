@@ -4754,6 +4754,26 @@ call eeprom_write
 call lnd_txt_dsp
 ret
 ;------------------------------------------------------------------------
+;----------------------------------get_chr: next character of a received text
+; E2 (first byte of the heart emoji) skips its other 5 bytes, ?? is the smiley E3
+; Input: Y, output: temp, Y behind the character. Uses temp3
+get_chr:
+ld temp,y+
+cpi temp,0xe2
+brne get_chr_q
+adiw y,5
+ret
+get_chr_q:
+cpi temp,0x3f
+brne get_chr_x
+ld temp3,y
+cpi temp3,0x3f
+brne get_chr_x
+ldi temp,0xe3
+adiw y,1
+get_chr_x:
+ret
+
 ln1_bluexe:
 ldi zl,low(blu_buf+4)
 ldi zh,high(blu_buf+4)
@@ -4826,7 +4846,7 @@ ldi xh,high(table_ln1txt)
 ldi xl,low(table_ln1txt)
 clr temp2
 write_eeln1:
-ld temp,y+
+call get_chr
 call eeprom_write
 adiw x,1
 inc temp2
@@ -4982,7 +5002,7 @@ ldi xh,high(table_ln1txt)
 ldi xl,low(table_ln1txt)
 clr temp2
 write_eeln1r:
-ld temp,y+
+call get_chr
 call eeprom_write
 adiw x,1
 inc temp2
@@ -5112,7 +5132,7 @@ ldi xh,high(table_ln1text)
 ldi xl,low(table_ln1text)
 clr temp2
 write_eetln1:
-ld temp,y+
+call get_chr
 call eeprom_write
 inc temp2
 cpi temp2,10
@@ -5521,7 +5541,7 @@ ldi xh,high(table_ln2txt)
 ldi xl,low(table_ln2txt)
 clr temp2
 write_eeln2:
-ld temp,y+
+call get_chr
 call eeprom_write
 adiw x,1
 inc temp2
@@ -5676,7 +5696,7 @@ ldi xh,high(table_ln2txt)
 ldi xl,low(table_ln2txt)
 clr temp2
 write_eeln2r:
-ld temp,y+
+call get_chr
 call eeprom_write
 adiw x,1
 inc temp2
@@ -5806,7 +5826,7 @@ ldi xh,high(table_ln2text)
 ldi xl,low(table_ln2text)
 clr temp2
 write_eetln2:
-ld temp,y+
+call get_chr
 call eeprom_write
 inc temp2
 cpi temp2,10

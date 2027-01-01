@@ -4845,7 +4845,7 @@ ldi zl,byte3(ascii_table*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table*2)
 ldi zl,low(ascii_table*2)
-ldi temp4,96
+ldi temp4,97
 search2_chr:
 elpm temp,z
 cp temp2,temp
@@ -4876,7 +4876,7 @@ ldi zl,byte3(ascii_table*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table*2)
 ldi zl,low(ascii_table*2)
-ldi temp4,96
+ldi temp4,97
 search4_ch:
 elpm temp,z
 cp temp2,temp
@@ -5400,7 +5400,7 @@ ldi zl,byte3(ascii_table*2)
 out RAMPZ,ZL
 ldi zh,high(ascii_table*2)
 ldi zl,low(ascii_table*2)
-ldi temp4,96
+ldi temp4,97
 searchstr_ch:
 elpm temp,z
 cp temp2,temp

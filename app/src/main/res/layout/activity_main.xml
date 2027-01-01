@@ -326,7 +326,6 @@
                 android:text="❤"
                 android:textColor="@color/led"
                 android:textSize="18sp"
-                android:visibility="gone"
                 tools:ignore="HardcodedText" />
 
             <Button
@@ -339,7 +338,6 @@
                 android:text="🙂"
                 android:textColor="@color/led"
                 android:textSize="18sp"
-                android:visibility="gone"
                 tools:ignore="HardcodedText" />
 
             <TextView

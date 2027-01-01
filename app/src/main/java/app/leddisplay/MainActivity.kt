@@ -110,7 +110,6 @@ open class MainActivity : AppCompatActivity() {
         DisplayTextFilter({ model.state.value.target }) { problem ->
             when (problem) {
                 DisplayText.Problem.UNSUPPORTED -> toast(R.string.unsupported_char)
-                DisplayText.Problem.SYMBOL_NOT_IN_THIS_MODE -> toast(R.string.symbol_mode)
                 DisplayText.Problem.TOO_LONG -> toast(R.string.text_full)
             }
         },
@@ -201,9 +200,6 @@ open class MainActivity : AppCompatActivity() {
 
     private fun selectTarget(target: TextTarget, label: String) {
         model.setTarget(target, label)
-        if (!target.supportsSymbols && DisplayText.hasSymbols(ui.text.text.toString())) {
-            message(R.string.message_error, getString(R.string.remove_symbols))
-        }
     }
 
     private fun info(item: Int) {
@@ -285,13 +281,9 @@ open class MainActivity : AppCompatActivity() {
             return
         }
         val text = ui.text.text.toString()
-        if (!target.supportsSymbols && DisplayText.hasSymbols(text)) {
-            message(R.string.message_error, getString(R.string.remove_symbols))
-            return
-        }
         val limits = target.lengthRange
-        val length = DisplayText.length(text, target.supportsSymbols)
-        if (DisplayText.storedLength(text, target.supportsSymbols) < limits.first) {
+        val length = DisplayText.length(text)
+        if (length < limits.first) {
             message(R.string.length_error, getString(R.string.too_short, length, limits.first))
             return
         }
@@ -308,7 +300,7 @@ open class MainActivity : AppCompatActivity() {
         val duration = number(ui.duration, Commands.DURATION_RANGE, 5, R.string.duration_range,
             needed = target is TextTarget.Program) ?: return
         model.send(Outgoing.text(
-            Commands.text(target, text, speed, duration), target.supportsSymbols,
+            Commands.text(target, text, speed, duration), symbols = true,
         ))
     }
 
@@ -402,16 +394,13 @@ open class MainActivity : AppCompatActivity() {
 
     private fun showCounter() {
         val limits = model.state.value.target?.lengthRange ?: 1..TextTarget.MAX_LENGTH
-        val symbols = model.state.value.target?.supportsSymbols == true
         val text = ui.text.text.toString()
-        val length = DisplayText.length(text, symbols)
-        ui.heart.isVisible = symbols
-        ui.smiley.isVisible = symbols
-        ui.smileyHint.isVisible = symbols && "??" in text
+        val length = DisplayText.length(text)
+        ui.smileyHint.isVisible = "??" in text
         ui.counter.text =
             if (limits.first > 1) getString(R.string.counter_min, length, limits.last, limits.first)
             else getString(R.string.counter, length, limits.last)
-        ui.counter.setTextColor(getColor(if (length in limits && (symbols || !DisplayText.hasSymbols(text))) R.color.text_dim else R.color.red))
+        ui.counter.setTextColor(getColor(if (length in limits) R.color.text_dim else R.color.red))
     }
 
     private fun show(notice: Notice) = when (notice) {

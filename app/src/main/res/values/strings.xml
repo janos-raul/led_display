@@ -59,8 +59,6 @@
     <string name="unsupported_char">The display cannot show this character. Use plain letters without accents, digits and common symbols, on one line. The only emojis are heart and smiley, in 2x16 lines and programs.</string>
     <string name="text_full">The text is full for this mode. A heart needs the space of 6 characters.</string>
     <string name="too_many_symbols">The text does not fit into the memory of the display. Remove some text or hearts: a heart needs the space of 6 characters.</string>
-    <string name="symbol_mode">Line 1 and Line 2 cannot show a heart or smiley. Choose a 2x16 line or a program first.</string>
-    <string name="remove_symbols">This mode cannot show a heart or smiley. Remove them from the text, or choose a 2x16 line or a program.</string>
     <string name="smiley_hint">The display shows ?? as a smiley.</string>
     <string name="insert_heart">Insert heart</string>
     <string name="insert_smiley">Insert smiley</string>

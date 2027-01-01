@@ -15,7 +15,7 @@ The firmware works with **16 LED modules in 2 rows of 8**.
 |---|---|
 | Module | 8x8 LED matrix with a MAX72xx type driver |
 | Layout | 2 rows x 8 modules = 64 x 16 pixels |
-| Small text | 2 lines of 8 characters (8x8 font) |
+| Small text | 2 lines of 8 characters (8x8 font), with heart and smiley |
 | Large text | 1 line of 4 characters (16x16 font), with heart and smiley |
 | Controller | ATmega1284P with a 20 MHz crystal |
 | Bluetooth | Serial module on UART1 at 115200 baud; BLE modules must use service FFE0, characteristic FFE1 |
@@ -92,7 +92,7 @@ The display can also be controlled from any Bluetooth serial terminal. Every com
 | `p1D` | Disable program 1 to 4 |
 | `pc` | Read the programs |
 
-In large text and programs, `??` shows a smiley.
+In every text, `??` shows a smiley and the heart emoji ❤️ (`E2 9D A4 EF B8 8F`) shows a heart.
 
 ## License
 

@@ -18,37 +18,22 @@ class DisplayTextTest {
     private val heartBytes = listOf(0xE2, 0x9D, 0xA4, 0xEF, 0xB8, 0x8F).map { it.toByte() }
 
     private fun encode(target: TextTarget, text: String) =
-        Framing.encode(Commands.text(target, text, 20, 5), target.supportsSymbols)
+        Framing.encode(Commands.text(target, text, 20, 5), symbols = true)
 
-    /** What the firmware keeps: the loop at write_eelnu / skip5lnul / skip2lnul, up to 0D. */
+    /** What the firmware keeps: get_chr and the same loop for 2x16 and programs, up to 0D. */
     private fun firmware(bytes: ByteArray, start: Int): List<Int> {
         val out = mutableListOf<Int>()
         var y = start
         while (true) {
             var c = bytes[y++].toInt() and 0xFF
             if (c == 0xE2) y += 5
-            if (c == 0x3F) {
-                c = bytes[y].toInt() and 0xFF
-                if (c == 0x3F) {
-                    c = 0xE3
-                    y++
-                }
+            if (c == 0x3F && bytes[y].toInt() == 0x3F) {
+                c = 0xE3
+                y++
             }
             if (c == 0x0D) return out
             out += c
         }
-    }
-
-    @Test
-    fun symbolsOnlyWhereTheFirmwareHasThem() {
-        for (line in DisplayLine.entries) {
-            val expected = line == DisplayLine.BOTH
-            assertEquals(expected, TextTarget.Static(line).supportsSymbols)
-            Direction.entries.forEach {
-                assertEquals(expected, TextTarget.Scroll(line, it).supportsSymbols)
-            }
-        }
-        assertTrue((1..4).all { TextTarget.Program(it).supportsSymbols })
     }
 
     @Test
@@ -57,17 +42,18 @@ class DisplayTextTest {
         val expected = listOf(0x61, 0xE2, 0x62, 0xE3, 0x63, 0xE2, 0xE2, 0xE3)
         assertEquals(expected, firmware(encode(program, text), 10))
         assertEquals(expected, firmware(encode(scroll2x16, text), 9))
+        assertEquals(expected, firmware(encode(line1, text), 9))
+        assertEquals(expected, firmware(encode(TextTarget.Static(DisplayLine.LINE_2), text), 6))
     }
 
     @Test
     fun symbolsAreRefusedInOtherCommands() {
         assertThrows(IllegalArgumentException::class.java) { Framing.encode("x$HEART") }
-        assertThrows(IllegalArgumentException::class.java) { encode(line1, "0123456789$SMILEY") }
     }
 
     @Test
     fun textFullOfHeartsNeverExceedsTheBuffer() {
-        for (target in listOf(program, scroll2x16, TextTarget.Scroll(DisplayLine.BOTH, Direction.RIGHT))) {
+        for (target in listOf(program, line1, scroll2x16, TextTarget.Scroll(DisplayLine.BOTH, Direction.RIGHT))) {
             val accepted = DisplayText.accept("", HEART.repeat(300), "", target)
             assertEquals(Problem.TOO_LONG, accepted.problem)
             assertEquals(35, accepted.text.length)
@@ -85,7 +71,9 @@ class DisplayTextTest {
     }
 
     @Test
-    fun static2x16CountsSymbolsNotBytes() {
+    fun staticTextCountsSymbolsNotBytes() {
+        val line2 = TextTarget.Static(DisplayLine.LINE_2)
+        assertEquals(HEART.repeat(8), DisplayText.accept("", HEART.repeat(9), "", line2).text)
         assertEquals(HEART.repeat(4), DisplayText.accept("", HEART.repeat(5), "", static2x16).text)
         assertEquals(SMILEY.repeat(4), DisplayText.accept("", SMILEY.repeat(5), "", static2x16).text)
         assertTrue(DisplayText.fits("????????", static2x16))
@@ -109,26 +97,15 @@ class DisplayTextTest {
     }
 
     @Test
-    fun twoQuestionMarksCountAsOneOnlyWhereTheyBecomeASmiley() {
-        assertEquals(3, DisplayText.length("a??b", true))
-        assertEquals(4, DisplayText.length("a??b", false))
-        assertArrayEquals(
-            "ln1,l,20,0123456??89".toByteArray() + byteArrayOf(13, 10),
-            encode(line1, "0123456??89"),
-        )
-    }
-
-    @Test
-    fun storedLengthMatchesTheFirmware() {
-        for (text in listOf("abcde", "a??cd", "abcd?", "???", "????", "ab$SMILEY?", HEART, "?")) {
-            assertEquals(text, firmware(encode(program, text), 10).size, DisplayText.storedLength(text, true))
+    fun lengthMatchesTheFirmware() {
+        for (text in listOf("abcde", "a??cd", "a?b", "abcd?", "???", "????", "ab$SMILEY?", HEART, "?")) {
+            assertEquals(text, firmware(encode(program, text), 10).size, DisplayText.length(text))
         }
     }
 
     @Test
     fun typingRules() {
-        assertEquals(Problem.SYMBOL_NOT_IN_THIS_MODE, DisplayText.accept("", HEART, "", line1).problem)
-        assertEquals(Problem.SYMBOL_NOT_IN_THIS_MODE, DisplayText.accept("", SMILEY, "", null).problem)
+        assertEquals("$HEART$SMILEY", DisplayText.accept("", HEART + SMILEY, "", null).text)
         val emoji = DisplayText.accept("", "$HEART\uFE0F", "", program)
         assertEquals(HEART, emoji.text)
         assertEquals(null, emoji.problem)
@@ -146,7 +123,7 @@ class DisplayTextTest {
             val accepted = DisplayText.accept("", face, "", scroll2x16)
             assertEquals(SMILEY, accepted.text)
             assertEquals(null, accepted.problem)
-            assertEquals(Problem.SYMBOL_NOT_IN_THIS_MODE, DisplayText.accept("", face, "", line1).problem)
+            assertEquals(SMILEY, DisplayText.accept("", face, "", line1).text)
         }
     }
 
