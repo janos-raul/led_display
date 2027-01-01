@@ -33,7 +33,8 @@
     <string name="terminal_hint">Replies from the display appear here</string>
     <string name="brightness_title">Display brightness</string>
     <string name="brightness_value">Brightness  %1$d</string>
-    <string name="default_text">"    LED Display !    "</string>
+    <!-- 8 spaces on each side: the display is 8 characters wide, so the text scrolls fully in and out. -->
+    <string name="default_text">"        Led Displays !        "</string>
     <string name="counter">%1$d / %2$d</string>
     <string name="counter_min">%1$d / %2$d (at least %3$d)</string>
 
