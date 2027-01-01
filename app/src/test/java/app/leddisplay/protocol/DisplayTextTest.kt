@@ -132,9 +132,22 @@ class DisplayTextTest {
         val emoji = DisplayText.accept("", "$HEART\uFE0F", "", program)
         assertEquals(HEART, emoji.text)
         assertEquals(null, emoji.problem)
-        val mixed = DisplayText.accept("", "é\uD83D\uDE00a\nb", "", program)
+        val mixed = DisplayText.accept("", "é\uD83D\uDE80a\nb", "", program)
         assertEquals("ab", mixed.text)
         assertEquals(Problem.UNSUPPORTED, mixed.problem)
+    }
+
+    @Test
+    fun similarKeyboardEmojisBecomeTheTwoOfTheDisplay() {
+        for (heart in listOf("\u2665", "\u2764\uFE0F", "\uD83D\uDC96", "\uD83D\uDC99", "\uD83E\uDDE1")) {
+            assertEquals(HEART, DisplayText.accept("", heart, "", scroll2x16).text)
+        }
+        for (face in listOf("\uD83D\uDE00", "\uD83D\uDE0A", "\u263A\uFE0F", "\uD83D\uDE42")) {
+            val accepted = DisplayText.accept("", face, "", scroll2x16)
+            assertEquals(SMILEY, accepted.text)
+            assertEquals(null, accepted.problem)
+            assertEquals(Problem.SYMBOL_NOT_IN_THIS_MODE, DisplayText.accept("", face, "", line1).problem)
+        }
     }
 
     @Test
