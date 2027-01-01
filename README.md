@@ -28,7 +28,45 @@ Longer texts scroll, up to about 200 characters.
 
 Display pins: data PA0, clock PA1, row 1 select PA3, row 2 select PA5. The firmware drives these signals **inverted**, so the board needs inverting drivers between the controller and the modules.
 
-Schematics and boards for a larger display from the same family are in [dot_matrix-128x48](https://github.com/janos-raul/dot_matrix-128x48).
+## Hardware
+
+The display is built from one controller board and four LED boards, two for each row.
+
+### Controller board
+
+![Controller board with ATmega1284P and connectors for 22 lines](docs/images/board-controller.png)
+
+- ATmega1284P with a 20 MHz crystal, and a connector for the ISP programmer
+- Connectors for the Bluetooth module, a GPS module (time and date) and a DS18B20 temperature sensor
+- Three ULN2803A, which are the inverting drivers mentioned above
+- Connectors for up to 22 lines. This firmware uses two: **LINE-2** for row 1 and **LINE-4** for row 2
+- A 12 V / 1 A mains power module, for the controller board only
+
+> **Warning:** the J5 connector and the power module in the corner of the board carry mains voltage. Unplug it before touching the board.
+
+### LED board
+
+![LED board, front: driver chips and places for four 8x8 matrices](docs/images/board-module-front.png)
+
+![LED board, back: two voltage regulators and capacitors](docs/images/board-module-back.png)
+
+- Four 2088AS 8x8 LED matrices, each with its own MAX7219 driver
+- Powered with 12 V. Two L7805 regulators make the 5 V, one for every two matrices
+
+### Connecting the boards
+
+| Controller LINE connector | LED board J1 |
+|---|---|
+| 1 data | 3 DIN |
+| 2 clock | 4 CLK |
+| 3 select | 5 EN |
+| 4 GND | 6 GND |
+
+J1 is the input of an LED board and J2 the output. Connect J2 of the first board in a row to J1 of the second, signal by signal; this also passes on the 12 V.
+
+The LED boards need their own 12 V supply on J1 pins 1 (12 V) and 2 (GND). The complete 64x16 display takes up to 65 W at the highest brightness.
+
+The schematics and KiCad files are in [dot_matrix-128x48](https://github.com/janos-raul/dot_matrix-128x48), a larger display built from the same boards: [controller schematic](https://github.com/janos-raul/dot_matrix-128x48/blob/main/pdf_docs/dot_mainb.pdf), [LED board schematic](https://github.com/janos-raul/dot_matrix-128x48/blob/main/pdf_docs/DOTM_M4.pdf), [KiCad files](https://github.com/janos-raul/dot_matrix-128x48/tree/main/kicad).
 
 ## Ready-made firmware
 
