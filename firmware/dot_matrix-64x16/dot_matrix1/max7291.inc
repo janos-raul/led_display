@@ -92,6 +92,34 @@ sts dsp_16reg,temp
 call print_str16x16
 ret
 
+wday_dsp:
+ldi yh,high(ln_str)
+ldi yl,low(ln_str)
+
+ldi temp,'w'
+st y+,temp
+ldi temp,'d'
+st y+,temp
+ldi temp,'a'
+st y+,temp
+ldi temp,'y'
+st y+,temp
+ldi temp,' '
+st y+,temp
+
+lds temp,wday
+andi temp,0x0f
+ori temp,0x30
+st y+,temp
+
+ldi temp,0xff
+st y,temp
+lds temp,dsp_8reg
+sbr temp,0x40 ; ln2 putstring
+sts dsp_8reg,temp
+call print_str16
+ret
+
 load_clkstring:
 ldi yh,high(ln_str)
 ldi yl,low(ln_str)

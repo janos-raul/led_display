@@ -28,6 +28,18 @@
 .equ PSW_3 = '0'
 .equ PSW_4 = '0'
 
+.def center_x =r16
+.def center_y =r17
+.def radius	  =r18
+
+.def x0 = r16
+.def x1 = r17
+.def x2 = r18
+
+.def y0 = r19
+.def y1 = r20
+.def y2 = r21
+
 .def temp	=r16
 .def temp2	=r17
 .def temp3	=r18

@@ -4,6 +4,10 @@
  *  Created: 26.06.2019 14:51:52
  *   Author: janos
  */ 
+
+; Month offset table for day-of-week calculation (Mar=0, Apr=1, ..., Jan=10, Feb=11)
+month_offset_table:
+.db 2, 5, 0, 3, 5, 1, 4, 6, 2, 4, 0, 3
 table_ver1:
 .db "LED",0XFF
 table_ver2:

@@ -41,6 +41,7 @@ min_bcd:	.byte 2
 _hour:		.byte 1
 hour_bcd:	.byte 2
 day:		.byte 1
+wday:		.byte 1
 day_bcd:	.byte 2
 month:		.byte 1
 month_bcd:	.byte 2
@@ -162,6 +163,8 @@ p2_txt:			.byte 201
 p3_txt:			.byte 201
 p4_txt:			.byte 201
 
+display_buffer: .byte 128
+
 .MACRO delayms20 
 push temp
 	ldi temp,@0
@@ -232,15 +235,9 @@ jmp USART1_TXC ; USART1 TX Complete
 ;jmp TIM3_OVF ; Timer3 Overflow(1) 
 ;********************* mcu stack init
 reset:
-	ldi 	temp,low(ramend)
-	out 	spl,temp
-	ldi 	temp,high(ramend)
-	out 	sph,temp
 ;*********************
-; Turn off global interrupt
-;cli
 ; Reset Watchdog Timer
-;wdr
+wdr
 ; Clear WDRF in MCUSR
 in r16, MCUSR
 andi r16, ~(1<<WDRF)
@@ -257,13 +254,18 @@ sts WDTCSR, r16
 clr temp
 ldi yl,low(sram_start)
 ldi yh,high(sram_start)
-ldi xl,low(ramend)
-ldi xh,high(ramend)
-wipe_sram0:
+ldi xl,low(ramend-1)
+ldi xh,high(ramend-1)
+wipe_sram:
 st y+,temp
 cp yl,xl
 cpc yh,xh
-brne wipe_sram0
+brne wipe_sram
+;*********************
+	ldi 	temp,low(ramend)
+	out 	spl,temp
+	ldi 	temp,high(ramend)
+	out 	sph,temp
 ;********************* mcu port init
 ldi temp,0b11111111
 out ddra,temp
@@ -623,6 +625,173 @@ call ln_effect_en
 
 jmp main
 
+
+
+/*
+  ; Draw horizontal line at Y=8, from X=10 to X=50
+  ldi y0, 8       ; Y
+  ldi x1, 10      ; X1 
+  ldi x2, 50      ; X2
+  call draw_hline
+
+  ; Draw vertical line at X=32, from Y=2 to Y=14
+  ldi x0, 32      ; X
+  ldi y1, 2       ; Y1
+  ldi y2, 14      ; Y2
+  call draw_vline
+  */
+
+  print_wday:
+  call clear_display_buffer
+  call wday_dsp
+  delay 10
+  ret
+
+  draw_lines:
+  call clear_display_buffer
+
+  ldi x1, 10      ; X1
+  ldi y1, 5       ; Y1
+  ldi x2, 50      ; X2
+  ldi y2, 14      ; Y2
+  call draw_line_bresenham
+
+  ldi x1, 2       ; X1
+  ldi y1, 5       ; Y1
+  ldi x2, 30      ; X2
+  ldi y2, 15      ; Y2
+  call draw_line_bresenham
+
+  call print_buffer
+  delay 3
+ret
+
+draw_rects:
+  call clear_display_buffer
+
+  ; Draw rect
+  ldi y1, 4       ; Y1
+  ldi y2, 12	  ; Y2
+  ldi x1, 10      ; X1 
+  ldi x2, 50      ; X2
+  call draw_rect
+
+  ; Draw rect
+  ldi y1, 7       ; Y1
+  ldi y2, 12	  ; Y2
+  ldi x1, 2       ; X1
+  ldi x2, 20      ; X2
+  call draw_rect
+
+    ; Draw filled rect
+  ldi y1, 1       ; Y1
+  ldi y2, 6       ; Y2
+  ldi x1, 25      ; X1
+  ldi x2, 40      ; X2
+  call draw_rect_filled
+
+  call print_buffer
+  delay 3
+ret
+
+  draw_test:
+      call clear_display_buffer
+
+      ; Manually draw 5 pixels in a row
+      ldi x0, 10
+      ldi y0, 8
+      call set_pixel
+
+      ldi r16, 11
+      ldi r17, 8
+      call set_pixel
+
+      ldi r16, 12
+      ldi r17, 8
+      call set_pixel
+
+      ldi r16, 13
+      ldi r17, 8
+      call set_pixel
+
+      ldi r16, 14
+      ldi r17, 8
+      call set_pixel
+
+      call print_buffer
+      delay 2
+      ret
+
+print_ocircles:
+call clear_display_buffer
+
+ldi center_x,8
+ldi center_y,8
+ldi radius,6 
+call draw_circle
+call print_buffer
+delay 2
+ldi center_x,20
+ldi center_y,8
+ldi radius,7 
+call draw_circle
+call print_buffer
+delay 2
+ldi center_x,32
+ldi center_y,8
+ldi radius,8 
+call draw_circle
+call print_buffer
+delay 2
+ldi center_x,44
+ldi center_y,8
+ldi radius,4 
+call draw_circle
+call print_buffer
+
+delay 5
+ret
+
+
+  draw_olympic_rings:
+      call clear_display_buffer
+
+      ; Top row - 3 circles
+      ; Blue ring (left)
+      ldi x0, 10      ; Center X
+      ldi x1, 6       ; Center Y
+      ldi x2, 5       ; Radius
+      call draw_circle
+
+      ; Black ring (center)
+      ldi x0, 32      ; Center X
+      ldi x1, 6       ; Center Y
+      ldi x2, 5       ; Radius
+      call draw_circle
+
+      ; Red ring (right)
+      ldi x0, 54      ; Center X
+      ldi x1, 6       ; Center Y
+      ldi x2, 5       ; Radius
+      call draw_circle
+
+      ; Bottom row - 2 circles (offset)
+      ; Yellow ring (left-center)
+      ldi x0, 21      ; Center X
+      ldi x1, 11      ; Center Y
+      ldi x2, 5       ; Radius
+      call draw_circle
+
+      ; Green ring (right-center)
+      ldi x0, 43      ; Center X
+      ldi x1, 11      ; Center Y
+      ldi x2, 5       ; Radius
+      call draw_circle
+
+      call print_buffer
+	  delay 15
+      ret
+
 p1_prg:
 lds temp,flag_reg1
 sbrs temp,p1_int
@@ -639,6 +808,7 @@ breq p1_prg_exe
 ret
 
 p1_prg_exe:
+call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -679,7 +849,9 @@ tst temp
 breq p1_prg_eot
 jmp p1_main
 p1_prg_eot:
-lds temp,mem_save4
+ldi xh,high(table_dsp_st16reg0)
+ldi xl,low(table_dsp_st16reg0)
+call eeprom_read
 sts dsp_st16reg0,temp
 lds temp,mem_save3
 sts ln1_speed,temp
@@ -719,6 +891,7 @@ breq p2_prg_exe
 ret
 
 p2_prg_exe:
+call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -759,7 +932,9 @@ tst temp
 breq p2_prg_eot
 jmp p2_main
 p2_prg_eot:
-lds temp,mem_save4
+ldi xh,high(table_dsp_st16reg0)
+ldi xl,low(table_dsp_st16reg0)
+call eeprom_read
 sts dsp_st16reg0,temp
 lds temp,mem_save3
 sts ln1_speed,temp
@@ -799,6 +974,7 @@ breq p3_prg_exe
 ret
 
 p3_prg_exe:
+call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -839,7 +1015,9 @@ tst temp
 breq p3_prg_eot
 jmp p3_main
 p3_prg_eot:
-lds temp,mem_save4
+ldi xh,high(table_dsp_st16reg0)
+ldi xl,low(table_dsp_st16reg0)
+call eeprom_read
 sts dsp_st16reg0,temp
 lds temp,mem_save3
 sts ln1_speed,temp
@@ -879,6 +1057,7 @@ breq p4_prg_exe
 ret
 
 p4_prg_exe:
+call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -919,7 +1098,9 @@ tst temp
 breq p4_prg_eot
 jmp p4_main
 p4_prg_eot:
-lds temp,mem_save4
+ldi xh,high(table_dsp_st16reg0)
+ldi xl,low(table_dsp_st16reg0)
+call eeprom_read
 sts dsp_st16reg0,temp
 lds temp,mem_save3
 sts ln1_speed,temp
@@ -1644,76 +1825,68 @@ ret
 ; Calculate Day of Week from Date (Sakamoto's Algorithm)
 ; Input: day, month, year (from GPS)
 ; Output: wday (0=Sunday, 1=Monday ... 6=Saturday)
-; Uses: temp, temp2, temp3, templ, temph, r20, r21, r22
+; Uses: temp, temp2, temp3, templ, temph, temp4, temp5, temp6
 ;==============================================================================
+
 calc_day_of_week:
-push r20
-push r21
-push r22
+       ; Load date values
+       lds temp, year       ; year (0-99)
+       lds temp2, month     ; month (1-12)
+       lds temp3, day       ; day (1-31)
 
-; Load date values
-lds temp,year       ; year (0-99, e.g., 23 for 2023)
-lds temp2,month     ; month (1-12)
-lds temp3,day       ; day (1-31)
+       ; Store year offset
+       mov temp4, temp      ; r20 = year
 
-; Store year offset
-mov r20,temp        ; r20 = year offset (e.g., 23)
+       ; Adjust for January and February (treat as month 13,14 of previous year)
+       cpi temp2, 3         ; if month >= 3
+       brsh dow_month_ok
 
-; Adjust for January and February (treat as month 13,14 of previous year)
-cpi temp2,3         ; if month >= 3
-brsh dow_month_ok
+       ; Month is 1 or 2, adjust
+       subi temp2, -12      ; month += 12 (Jan=13, Feb=14)
 
-; Month is 1 or 2, adjust
-subi temp2,-12      ; month += 12 (makes Jan=13, Feb=14)
-dec r20             ; year -= 1
+       ; Safely decrement year (handle year 00 -> 99)
+       tst temp4
+       brne dow_dec_yr
+       ldi temp4, 100       ; Load 100 so dec makes it 99
+   dow_dec_yr:
+       dec temp4            ; year -= 1
 
-dow_month_ok:
-; Get month offset from table
-ldi zh,high(month_offset_table*2)
-ldi zl,low(month_offset_table*2)
-mov temp,temp2
-subi temp,3         ; Convert month to 0-11 index (Mar=0, Apr=1...)
-clr r22
-add zl,temp
-adc zh,r22
-lpm r21,z           ; r21 = month offset
+   dow_month_ok:
+       ; Get month offset from table
+       ldi zh, high(month_offset_table*2)
+       ldi zl, low(month_offset_table*2)
+       mov temp, temp2
+       subi temp, 3         ; Convert month to 0-11 index (Mar=0, Apr=1...)
+       clr temp5
+       add zl, temp
+       adc zh, temp5
+       lpm temp6, z         ; Get offset from table
 
-; Calculate: day + month_offset
-mov templ,temp3     ; Start with day
-add templ,r21       ; Add month offset
+       ; Calculate: day + month_offset + year + year/4
+       mov templ, temp3     ; Start with day
+       add templ, temp6     ; Add month offset
+       add templ, temp4     ; Add year
 
-; Add year
-add templ,r20
+       mov temp, temp4
+       lsr temp
+       lsr temp             ; year/4
+       add templ, temp
 
-; Add year/4 (integer division)
-mov temp,r20
-lsr temp
-lsr temp            ; year/4
-add templ,temp
+       ; No extra century offset needed for 2000-2099 with this table!
 
-; Add century offset for 2000s = 6
-ldi temp,6
-add templ,temp
+   dow_mod7:
+       cpi templ, 7
+       brlo dow_done
+       subi templ, 7
+       rjmp dow_mod7
 
-; Now do modulo 7 - subtract 7 until < 7
-dow_mod7:
-cpi templ,7
-brlo dow_done
-subi templ,7
-jmp dow_mod7
-
-dow_done:
-; Result: 0=Sunday, 1=Monday ... 6=Saturday
-; Store in wday
-sts day,templ
-
-pop r22
-pop r21
-pop r20
+   dow_done:
+       ; Result: 0=Sunday, 1=Monday ... 6=Saturday
+       sts wday, templ
 ret
 
 ;==============================================================================
-; Check for DST - Last Saturday of March/October at 3:00 AM
+; Check for DST - Last Sunday of March/October at 3:00 AM
 ; Automatically calculates day-of-week from GPS date
 ;==============================================================================
 dst_check:
@@ -1728,18 +1901,18 @@ breq check_oct_dst
 ret
 
 check_march_dst:
-; Last Saturday of March (Summer Time - Spring Forward)
-; March has 31 days, last Saturday is between 25-31
+; Last Sunday of March (Summer Time - Spring Forward)
+; March has 31 days, last Sunday is between 25-31
 lds temp,day
 cpi temp,25             ; Must be day 25 or later
 brlo dst_exit
 
-lds temp,day           ; Get calculated day of week
-cpi temp,6              ; Saturday = 6
+lds temp,wday           ; Get calculated day of week
+cpi temp,0              ; Sunday = 0
 brne dst_exit
 
-; It's a Saturday in last week of March
-; Check hour = 3 AM (per EU DST rules)
+; It's a Sunday in last week of March
+; Check hour = 3 AM (per EU DST rules) 01:00 UTC (03:00 EET / 04:00 EEST)
 lds temp,_hour
 cpi temp,3
 brne dst_exit
@@ -1755,20 +1928,20 @@ ret
 jmp sumt_check        ; Jump to existing summer time code
 
 check_oct_dst:
-; Last Saturday of October (Winter Time - Fall Back)
-; October has 31 days, last Saturday is between 25-31
+; Last Sunday of October (Winter Time - Fall Back)
+; October has 31 days, last Sunday is between 25-31
 lds temp,day
 cpi temp,25
 brlo dst_exit
 
-lds temp,day
-cpi temp,6
+lds temp,wday
+cpi temp,0
 brne dst_exit
 
-; It's a Saturday in last week of October
-; Check hour = 3 AM
+; It's a Sunday in last week of October
+; Check hour = 4 AM
 lds temp,_hour
-cpi temp,3
+cpi temp,4
 brne dst_exit
 lds temp,_min
 cpi temp,0
@@ -2439,8 +2612,12 @@ call send_okbl
 call send_reset
 delayms20 25
 jmp res_wait
-soft_test_exe:
+soft_test_exe:     ;***********************************************
 call send_okbl
+call print_wday
+call draw_lines
+call draw_rects
+call draw_olympic_rings
 call dsp_sftest
 delay 15
 call dsp_clr
@@ -2578,6 +2755,25 @@ sts year_bcd,temp
 ld temp,z
 sts year_bcd+1,temp
 call send_okbl
+ret
+
+;----------------------------------mode_chg: a new display mode was selected
+; clears the whole display if it was showing 2x16 text (also a program),
+; and ends a running program so the new mode is shown at once
+mode_chg:
+cli
+lds temp,flag_reg2
+sbr temp,0x20			;x_int
+sts flag_reg2,temp
+sei
+lds temp,dsp_st16reg0
+andi temp,0b10010000	;lnu scroll&txt
+brne mode_chg_clr
+lds temp,dsp_st16reg1
+sbrs temp,lnu_rsena
+ret
+mode_chg_clr:
+call dsp_clr
 ret
 
 string:
@@ -3525,8 +3721,8 @@ adiw y,5
 skip5lnul:
 cpi temp,0x3f
 brne skip2lnul
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2lnul
 ldi temp,0xe3
 adiw y,1
@@ -3595,6 +3791,7 @@ call lnu_txt_dsp
 call send_err201bl
 ret
 set_lnu_le:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b00010010				;lnbu scroll&txt off
 sbr temp,0x80					;lnu scroll on
@@ -3693,8 +3890,8 @@ adiw y,5
 skip5lnur:
 cpi temp,0x3f
 brne skip2lnur
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2lnur
 ldi temp,0xe3
 adiw y,1
@@ -3763,6 +3960,7 @@ call lnu_txt_dsp
 call send_err201bl
 ret
 set_lnu_re:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbu scroll&txt off
 ;sbr temp,0x80			;lnu scroll on
@@ -3837,8 +4035,8 @@ adiw y,5
 skip5lnut:
 cpi temp,0x3f
 brne skip2lnut
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2lnut
 ldi temp,0xe3
 adiw y,1
@@ -3884,6 +4082,8 @@ ldi zl,byte3(table_201err*2)
 out RAMPZ,ZL
 ldi zh,high(table_201err*2)
 ldi zl,low(table_201err*2)
+ldi xh,high(table_ln1text)
+ldi xl,low(table_ln1text)
 write_eelnutund:
 elpm temp,z+
 call eeprom_write
@@ -3897,6 +4097,14 @@ call lnu_txt_dsp
 call send_err201bl
 ret
 lnu_txt_e:
+call mode_chg
+call dsp_clr		;a shorter text must not leave old characters
+lds temp,dsp_s8regr
+cbr temp,0xc0		;ln1-2 rscroll off
+sts dsp_s8regr,temp
+ldi xh,high(table_dsp_s8regr)
+ldi xl,low(table_dsp_s8regr)
+call eeprom_write
 lds temp,dsp_st16reg0
 cbr temp,0b10000010		;lnbu scroll&txt off
 sbr temp,0x10		;lnu txt on
@@ -4673,6 +4881,7 @@ call ln1_txt_dsp
 call send_err201bl
 ret
 ln1_le:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnu-lnbu scroll&txt off
 sts dsp_st16reg0,temp
@@ -4827,6 +5036,7 @@ call ln1_txt_dsp
 call send_err201bl
 ret
 ln1_re:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnu-lnbu scroll&txt off
 sts dsp_st16reg0,temp
@@ -4948,6 +5158,7 @@ call ln1_txt_dsp
 call send_err201bl
 ret
 ln1_txt_e:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5005,6 +5216,7 @@ call eeprom_write
 ret
 ;-------------------------------------------------------------
 ln1_tempexe:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5062,6 +5274,7 @@ call eeprom_write
 ret
 ;--------------------------------------------------------------------
 ln1_clkexe:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5119,6 +5332,7 @@ call eeprom_write
 ret
 ;--------------------------------------------------------------------
 ln1_datexe:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5340,6 +5554,7 @@ call ln2_txt_dsp
 call send_err201bl
 ret
 ln2_e:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5494,6 +5709,7 @@ call ln2_txt_dsp
 call send_err201bl
 ret
 ln2r_e:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5615,6 +5831,7 @@ call ln2_txt_dsp
 call send_err201bl
 ret
 ln2_txt_e:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5672,6 +5889,7 @@ call eeprom_write
 ret
 ;-----------------------------------------------------------
 ln2_tempexe:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5729,6 +5947,7 @@ call eeprom_write
 ret
 ;---------------------------------------------------
 ln2_clkexe:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010		;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -5786,6 +6005,7 @@ call eeprom_write
 ret
 ;---------------------------------------------------
 ln2_datexe:
+call mode_chg
 lds temp,dsp_st16reg0
 cbr temp,0b10010010			;lnbd scroll&txt off
 sts dsp_st16reg0,temp
@@ -8263,19 +8483,6 @@ cpc xh,yh
 brne wipe_gps_sram
 ret 
 ;***************!!!!!!!!!!
-clr_sram:
-clr temp
-ldi yl,low(sram_start)
-ldi yh,high(sram_start)
-ldi xl,low(ramend)
-ldi xh,high(ramend)
-wipe_sram:
-st y+,temp
-cp yl,xl
-cpc yh,xh
-brne wipe_sram
-ret
-;***************!!!!!!!!!!
 WDT_on:
 ; Turn off global interrupt
 cli
@@ -8353,5 +8560,7 @@ ret
 .include "lcd_strings.inc"
 .include "ascii_table.inc"
 .include "image_table.inc"
+.include "graphics_lib64x16.inc"
+
 .include "eeprom_seg.inc"
 

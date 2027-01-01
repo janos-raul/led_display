@@ -112,6 +112,9 @@
     <Compile Include="eeprom_seg.inc">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="graphics_lib64x16.inc">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="image_table.inc">
       <SubType>Code</SubType>
     </Compile>

@@ -456,8 +456,8 @@ adiw y,5
 skip5p1:
 cpi temp,0x3f
 brne skip2p1
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2p1
 ldi temp,0xe3
 adiw y,1
@@ -593,8 +593,8 @@ adiw y,5
 skip5p2:
 cpi temp,0x3f
 brne skip2p2
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2p2
 ldi temp,0xe3
 adiw y,1
@@ -730,8 +730,8 @@ adiw y,5
 skip5p3:
 cpi temp,0x3f
 brne skip2p3
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2p3
 ldi temp,0xe3
 adiw y,1
@@ -867,8 +867,8 @@ adiw y,5
 skip5p4:
 cpi temp,0x3f
 brne skip2p4
-ld temp,y
-cpi temp,0x3f
+ld temp3,y
+cpi temp3,0x3f
 brne skip2p4
 ldi temp,0xe3
 adiw y,1
