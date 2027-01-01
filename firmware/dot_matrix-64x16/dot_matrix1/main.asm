@@ -832,7 +832,7 @@ call gps_rxok
 call gps_time_sync
 call blu_rxok
 call ln_effect_en
-call def_prg
+;call def_prg		;waits until the program ends, it would stop it
 ;-----------------------
 lds temp,flag_reg2
 sbrc temp,x_int
@@ -915,7 +915,7 @@ call gps_rxok
 call gps_time_sync
 call blu_rxok
 call ln_effect_en
-call def_prg
+;call def_prg		;waits until the program ends, it would stop it
 ;-----------------------
 lds temp,flag_reg2
 sbrc temp,x_int
@@ -998,7 +998,7 @@ call gps_rxok
 call gps_time_sync
 call blu_rxok
 call ln_effect_en
-call def_prg
+;call def_prg		;waits until the program ends, it would stop it
 ;-----------------------
 lds temp,flag_reg2
 sbrc temp,x_int
@@ -1081,7 +1081,7 @@ call gps_rxok
 call gps_time_sync
 call blu_rxok
 call ln_effect_en
-call def_prg
+;call def_prg		;waits until the program ends, it would stop it
 ;-----------------------
 lds temp,flag_reg2
 sbrc temp,x_int
