@@ -48,4 +48,4 @@ Started with **Display Test** in the app or the command `t`. It takes about 50 s
 
 ![All LEDs lit](images/test-6-all.jpg)
 
-[Back to the README](../README.md)
+[Back to the README](https://github.com/janos-raul/led_display#readme)

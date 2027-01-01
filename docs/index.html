@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED Display</title>
+<meta name="description" content="A 64x16 LED matrix display controlled from an Android phone over Bluetooth, with open source app and firmware.">
+<meta property="og:title" content="LED Display">
+<meta property="og:description" content="A 64x16 LED matrix display controlled from an Android phone over Bluetooth.">
+<meta property="og:image" content="https://janos-raul.github.io/led_display/images/start-text.jpg">
+<meta name="theme-color" content="#101114">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23101114'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff3b30'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: dark; --card: #1c1e23; --line: #2e3138; --text: #ecedef; --dim: #a9adb5; --accent: #ff7a70; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #101114; color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+img { display: block; width: 100%; height: auto; border-radius: 12px; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; margin: 1.5rem 0 .5rem; }
+h2 { font-size: 1.5rem; line-height: 1.3; margin: 3.5rem 0 .75rem; }
+p { margin: .5rem 0 1rem; max-width: 42rem; }
+a { color: var(--accent); }
+.lead { font-size: 1.2rem; color: var(--dim); }
+.buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+.button { padding: .7rem 1.25rem; border-radius: 12px; background: #2e3138; color: var(--text); font-weight: 600; text-decoration: none; }
+.button:hover { background: #3a3e47; }
+.button.main { background: #ff5a4f; color: #2b0300; }
+.button.main:hover { background: #ff7a70; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; }
+figure { margin: 0; }
+figcaption { margin-top: .5rem; color: var(--dim); font-size: .95rem; }
+.app { display: grid; grid-template-columns: 16rem 1fr; gap: 2.5rem; align-items: center; }
+.app img { border: 1px solid var(--line); border-radius: 20px; }
+.app h2 { margin-top: 0; }
+section.app { margin-top: 3.5rem; }
+ul { padding-left: 1.2rem; max-width: 42rem; }
+li { margin: .4rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+@media (max-width: 40rem) { .app { grid-template-columns: 1fr; } .app img { max-width: 16rem; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<main>
+<img src="images/start-text.jpg" width="900" height="268" alt="The LED display showing its start screen: LED 1.9 Display">
+
+<h1>LED Display</h1>
+<p class="lead">A 64x16 LED matrix display that you control from your Android phone over Bluetooth. The app and the firmware are open source.</p>
+<div class="buttons">
+<a class="button main" href="https://play.google.com/store/apps/details?id=appinventor.ai_janos_szabo.LED_MATRIX_BLE">Get the app on Google Play</a>
+<a class="button" href="https://github.com/janos-raul/led_display/releases/latest">Download the firmware</a>
+<a class="button" href="https://github.com/janos-raul/led_display">Source code on GitHub</a>
+</div>
+
+<h2>On the real display</h2>
+<div class="grid">
+<figure><img src="images/emojis.jpg" width="900" height="244" alt="The text Claude with a heart on line 1, emojis on line 2"><figcaption>Text and emojis, in a small font on two lines or a large font over both</figcaption></figure>
+<figure><img src="images/scrolling.jpg" width="900" height="230" alt="Static text on line 1 and scrolling text on line 2"><figcaption>Each line has its own mode: here line 1 stands still while line 2 scrolls</figcaption></figure>
+<figure><img src="images/start-rings.jpg" width="900" height="264" alt="Rings of light spreading from the center of the display"><figcaption>The start animation after power-on</figcaption></figure>
+<figure><img src="images/test-4-checkerboard.jpg" width="900" height="242" alt="Checkerboard pattern on the display"><figcaption>The built-in display test finds dead LEDs and wrongly placed modules</figcaption></figure>
+</div>
+<p style="margin-top:1.25rem"><a href="DEMO.html">See all pictures</a></p>
+
+<section class="app">
+<img src="images/app.png" width="540" height="960" alt="The app connected to a display, with brightness, commands, a text and the emoji buttons">
+<div>
+<h2>What it can do</h2>
+<ul>
+<li>Show static or scrolling texts of up to about 200 characters</li>
+<li>Show the clock, the date and the temperature</li>
+<li>Run four saved texts every hour, on the quarter hours</li>
+<li>Set the brightness and the scrolling speed</li>
+<li>Connect over BLE or classic Bluetooth</li>
+</ul>
+<p>The app needs Android 7 or newer. It collects no data and has no ads.</p>
+</div>
+</section>
+
+<h2>Build your own</h2>
+<p>The display uses one controller board with an ATmega1284P and four LED boards with MAX7219 drivers. Wiring, fuses, schematics and all Bluetooth commands are in the <a href="https://github.com/janos-raul/led_display#readme">instructions on GitHub</a>.</p>
+<div class="grid">
+<figure><img src="images/board-module-front.png" width="1918" height="877" loading="lazy" alt="LED board with places for four 8x8 matrices"><figcaption>LED board, front: places for four 8x8 matrices</figcaption></figure>
+<figure><img src="images/board-module-back.png" width="1918" height="877" loading="lazy" alt="Back of the LED board with two voltage regulators"><figcaption>LED board, back: the voltage regulators</figcaption></figure>
+</div>
+
+<footer>
+<a href="privacy/">Privacy policy</a>
+<a href="https://github.com/janos-raul/led_display/issues">Report a problem</a>
+<a href="mailto:janos.szabo@gmail.com">Contact</a>
+</footer>
+</main>
+</body>
+</html>
