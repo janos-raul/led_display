@@ -11,11 +11,21 @@ ldi yh,high(temp_str)
 ldi yl,low(temp_str)
 sbrs temph,7
 jmp temp_p
-	ldi temp,'-'
-st y+,temp
+;negative: temph = whole degrees rounded down, templ = sixteenths above them
 	com temph
 	neg templ
+	andi templ,0x0f		;only 4 bits are valid, more would overflow bin3bcd
+	brne temp_frac
+	inc temph		;no fraction, e.g. -1.0 is stored as FF 0
+temp_frac:
 	sts s18_lsb,templ
+	tst temph
+	brne temp_n
+	cpi templ,2		;under 0.1 degrees it shows 0.0, without minus
+	brlo temp_p
+temp_n:
+	ldi temp,'-'
+st y+,temp
 	jmp m_disp
 temp_p:
 	ldi temp,'+'
