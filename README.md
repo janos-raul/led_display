@@ -85,7 +85,7 @@ The display can also be controlled from any Bluetooth serial terminal. Every com
 | `i=NN` | Set the brightness, 00 to 14 |
 | `qHHmmss,ddMMyy` | Set time and date |
 | `s` / `w` | Summer / winter time |
-| `ln1,o` | Line 1 clock. Also `d` date, `c` temperature, `e` effect, `i` invert; `ln2` for line 2 |
+| `ln1,o` | Line 1 clock. Also `d` date, `c` temperature, `e` effect on/off, `i` invert on/off; `ln2` for line 2. With large text, `e` and `i` switch both lines |
 | `ln1,t,text` | Static text on `ln1`, `ln2` or `lnu` (both lines, large text) |
 | `ln1,l,SS,text` | Scroll left (`l`) or right (`r`), speed SS from 01 to 99 |
 | `p1E,DD,SS,text` | Enable program 1 to 4, duration DD from 01 to 14, speed SS |

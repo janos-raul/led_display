@@ -5439,15 +5439,50 @@ call ln1_en
 sbrs temp,ln2_eff
 call ln2_en
 ret
+; effect or invert switched on or off for one line, both lines if 2x16 is the saved mode
+; Input: temp = dsp_effreg or dsp_invreg, temp2 = bit of the line. Output: temp. Uses temp3
+line_toggle:
+push temp
+ldi xh,high(table_dsp_st16reg0)
+ldi xl,low(table_dsp_st16reg0)
+call eeprom_read
+andi temp,0b10010000	;lnu scroll&txt
+mov temp3,temp
+ldi xh,high(table_dsp_st16reg1)
+ldi xl,low(table_dsp_st16reg1)
+call eeprom_read
+sbrc temp,lnu_rsena
+ldi temp3,1
+pop temp
+tst temp3
+brne line_tog_big
+eor temp,temp2
+ret
+line_tog_big:
+mov temp2,temp
+andi temp,0x3f			;both off
+andi temp2,0xc0
+brne line_tog_x
+ori temp,0xc0			;both on
+line_tog_x:
+ret
+; invert switched: static texts are drawn again now, clock, date and temperature with the
+; next refresh, scrolling text with its next step
+inv_redraw:
+call ln1_txt_dsp
+call ln2_txt_dsp
+call lnu_txt_dsp
+cli
+lds temp,flag_reg0
+sbr temp,0x01			;refresh_scr
+sts flag_reg0,temp
+sei
+ret
 ln1_efexe:
 call send_okbl
+ldi temp2,0x80		;ln1
 lds temp,dsp_effreg
-sbrc temp,ln1_eff
-jmp ln1_ef0
-sbr temp,0x80		;ln1 effect on
-sbrs temp,ln1_eff
-ln1_ef0:
-cbr temp,0x80		;ln1 effect off
+call line_toggle
 sts dsp_effreg,temp
 ldi xh,high(table_dsp_effreg)
 ldi xl,low(table_dsp_effreg)
@@ -5456,17 +5491,14 @@ call eff_restore
 ret
 ln1_invexe:
 call send_okbl
+ldi temp2,0x80		;ln1
 lds temp,dsp_invreg
-sbrc temp,ln1_if
-jmp ln1_inv0
-sbr temp,0x80		;ln1 inv on
-sbrs temp,ln1_if
-ln1_inv0:
-cbr temp,0x80		;ln1 inv off
+call line_toggle
 sts dsp_invreg,temp
 ldi xh,high(table_dsp_invreg)
 ldi xl,low(table_dsp_invreg)
 call eeprom_write
+call inv_redraw
 ret
 ;-----------------------------------------------------------------
 ln2_bluexe:
@@ -6115,13 +6147,9 @@ call eeprom_write
 ret
 ln2_efexe:
 call send_okbl
+ldi temp2,0x40		;ln2
 lds temp,dsp_effreg
-sbrc temp,ln2_eff
-jmp ln2_ef0
-sbr temp,0x40		;ln2 effect on
-sbrs temp,ln2_eff
-ln2_ef0:
-cbr temp,0x40		;ln2 effect off
+call line_toggle
 sts dsp_effreg,temp
 ldi xh,high(table_dsp_effreg)
 ldi xl,low(table_dsp_effreg)
@@ -6130,17 +6158,14 @@ call eff_restore
 ret
 ln2_invexe:
 call send_okbl
+ldi temp2,0x40		;ln2
 lds temp,dsp_invreg
-sbrc temp,ln2_if
-jmp ln2_inv0
-sbr temp,0x40		;ln2 inv on
-sbrs temp,ln2_if
-ln2_inv0:
-cbr temp,0x40		;ln2 inv off
+call line_toggle
 sts dsp_invreg,temp
 ldi xh,high(table_dsp_invreg)
 ldi xl,low(table_dsp_invreg)
 call eeprom_write
+call inv_redraw
 ret
 ;------------------------------------------------------
 ln3_bluexe:

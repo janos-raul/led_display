@@ -346,7 +346,27 @@ inc temp5
 sts ln_char,temp5
 cpi temp5,5
 brne lnu_txtloop
-lnu_txteof:
+lnu_txteof:				;rest of the line is spaces, for the inverted text
+cpi temp5,5
+breq lnu_txtend
+lds temp,dsp_16reg
+sbr temp,0x80 ;lnu chrprint
+sts dsp_16reg,temp
+ldi temp,' '
+call dsp_16x16
+inc temp5
+sts ln_char,temp5
+jmp lnu_txteof
+lnu_txtend:
+ret
+; 2x16 text is inverted as a whole if line 1 or line 2 is inverted
+; Output: temp6 = 0xc0 (ln1_if and ln2_if) or 0
+big_inv:
+lds temp6,dsp_invreg
+andi temp6,0xc0
+breq big_inv_x
+ldi temp6,0xc0
+big_inv_x:
 ret
 lnm_txt_dsp:
 lds temp,dsp_st16reg0
@@ -2651,7 +2671,7 @@ ret
 lnu_txtr:
 ldi yh,high(ln1_text+896)
 ldi yl,low(ln1_text+896)
-lds temp6,dsp_invreg
+call big_inv
 ldi temp,1
 lnur_ploop1:
 sts max7291_adr,temp
@@ -2789,7 +2809,7 @@ ret
 lnu_txtl:
 ldi yh,high(ln1_text)
 ldi yl,low(ln1_text)
-lds temp6,dsp_invreg
+call big_inv
 ldi temp,1
 lnu_ploop1:
 sts max7291_adr,temp
@@ -5083,8 +5103,11 @@ adiw z,1
 clr temp
 ldi yh,high(data_32byte)
 ldi yl,low(data_32byte)
+call big_inv
 ld_chr32:
 elpm temp2,z+
+sbrc temp6,ln1_if
+com temp2
 st y+,temp2
 inc temp
 cpi temp,32
@@ -5351,12 +5374,21 @@ jmp load_chrstr16
 chrstr16_exit:
 ldi yh,high(ln_dstr)
 ldi yl,low(ln_dstr)
+push temp5
+lds temp5,dsp_8reg		;same bits as dsp_invreg
+lds temp4,dsp_invreg
+and temp5,temp4
+andi temp5,0xfc			;not zero: this line is inverted
 ldi temp,1
 ln_pstr16loop:
 sts max7291_adr,temp
 clr temp3
 printstr16_loop:
 ld temp2,y
+tst temp5
+breq printstr16_n
+com temp2
+printstr16_n:
 sts max7291_data,temp2
 call send_16b
 adiw y,8
@@ -5382,6 +5414,7 @@ adiw y,1
 inc temp
 cpi temp,9
 brne ln_pstr16loop
+pop temp5
 ldi yH,high(ln_dstr)
 ldi yL,low(ln_dstr)
 clr temp
