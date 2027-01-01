@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.text.InputFilter
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,7 +17,6 @@ import androidx.activity.viewModels
 import androidx.activity.addCallback
 import androidx.activity.SystemBarStyle
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -38,11 +36,13 @@ import app.leddisplay.protocol.Framing
 import app.leddisplay.protocol.LineFunction
 import app.leddisplay.protocol.Outgoing
 import app.leddisplay.protocol.TextTarget
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.slider.Slider
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
-class MainActivity : AppCompatActivity() {
-    private val model: DisplayViewModel by viewModels()
+open class MainActivity : AppCompatActivity() {
+    protected val model: DisplayViewModel by viewModels()
     private lateinit var ui: ActivityMainBinding
     private var toast: Toast? = null
 
@@ -78,6 +78,10 @@ class MainActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.ime(),
             )
             view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            // While typing, only what belongs to the text stays on the screen.
+            val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+            ui.connectionCard.isVisible = !typing
+            ui.controlsCard.isVisible = !typing
             WindowInsetsCompat.CONSUMED
         }
 
@@ -142,7 +146,7 @@ class MainActivity : AppCompatActivity() {
                 if (model.bluetoothOn) model.search()
                 else askBluetoothOn.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             // Only BLE on Android 6-11 gets here with the location permission.
-            model.scanNeedsLocation -> AlertDialog.Builder(this)
+            model.scanNeedsLocation -> MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.permission_title)
                 .setMessage(R.string.permission_location_why)
                 .setPositiveButton(R.string.next) { _, _ -> askPermissions.launch(missing.toTypedArray()) }
@@ -261,7 +265,7 @@ class MainActivity : AppCompatActivity() {
                 { toast(getString(R.string.text_limit, Framing.MAX_BODY_BYTES)) },
             ))
         }
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.custom_command)
             .setView(input)
             .setPositiveButton(R.string.ok) { _, _ ->
@@ -322,35 +326,37 @@ class MainActivity : AppCompatActivity() {
 
     // --- Brightness ---
 
+    private var draggingBrightness = false
+
     private fun setUpBrightness() {
-        ui.brightness.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            private var dragging = false
-
-            override fun onStartTrackingTouch(bar: SeekBar) {
-                dragging = true
+        ui.brightness.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(slider: Slider) {
+                draggingBrightness = true
             }
 
-            override fun onStopTrackingTouch(bar: SeekBar) {
-                dragging = false
-                model.setBrightness(bar.progress)
-            }
-
-            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
-                colorBrightness(value)
-                // Keyboard and accessibility steps. Values from the display are not fromUser.
-                if (fromUser && !dragging) model.setBrightness(value)
+            override fun onStopTrackingTouch(slider: Slider) {
+                draggingBrightness = false
+                model.setBrightness(slider.value.toInt())
             }
         })
-        colorBrightness(ui.brightness.progress)
+        ui.brightness.addOnChangeListener { _, value, fromUser ->
+            showBrightness(value.toInt())
+            // Keyboard and accessibility steps. Values from the display are not fromUser.
+            if (fromUser && !draggingBrightness) model.setBrightness(value.toInt())
+        }
     }
 
-    private fun colorBrightness(value: Int) {
+    private fun showBrightness(value: Int) {
         val color = when {
             value <= 5 -> R.color.green
             value <= 10 -> R.color.amber
             else -> R.color.red
         }
-        ui.brightness.progressTintList = ColorStateList.valueOf(getColor(color))
+        val enabled = ui.brightness.isEnabled
+        val tint = ColorStateList.valueOf(getColor(if (enabled) color else R.color.outline))
+        ui.brightness.trackActiveTintList = tint
+        ui.brightness.thumbTintList = tint
+        ui.brightnessLabel.text = getString(R.string.brightness_value, value)
     }
 
     // --- Showing state ---
@@ -362,7 +368,6 @@ class MainActivity : AppCompatActivity() {
             info, clear, readProgram, program, test, reset, device, target,
             brightness, speed, duration, text, send, heart, smiley,
         ).forEach { it.isEnabled = connected }
-        send.alpha = if (connected) 1f else 0.4f
         scan.isEnabled = free
         bleSwitch.isEnabled = free
         connect.isEnabled = state.phase == Phase.FOUND
@@ -370,7 +375,7 @@ class MainActivity : AppCompatActivity() {
 
         bleSwitch.isChecked = state.ble
         bleSwitch.setText(if (state.ble) R.string.ble_on else R.string.ble_off)
-        bleSwitch.setTextColor(getColor(if (state.ble) R.color.green else R.color.white))
+        bleSwitch.setTextColor(getColor(if (state.ble) R.color.green else R.color.text))
 
         status.text = when (state.phase) {
             Phase.IDLE -> getString(R.string.not_connected)
@@ -383,10 +388,14 @@ class MainActivity : AppCompatActivity() {
 
         target.text = state.targetLabel ?: getString(R.string.select_line)
         // Do not fight with the finger while it is dragging.
-        if (!brightness.isPressed) brightness.progress = state.brightness
+        if (!draggingBrightness) brightness.value = state.brightness.toFloat()
+        showBrightness(brightness.value.toInt())
         if (terminal.text.toString() != state.terminal) {
             terminal.text = state.terminal
-            terminalScroll.post { terminalScroll.fullScroll(android.view.View.FOCUS_DOWN) }
+            // Long answers (info, programs) may start below the visible part.
+            if (state.terminal.trim().contains('\n')) {
+                scroll.post { scroll.smoothScrollTo(0, terminal.bottom) }
+            }
         }
         showCounter()
     }
@@ -402,7 +411,7 @@ class MainActivity : AppCompatActivity() {
         ui.counter.text =
             if (limits.first > 1) getString(R.string.counter_min, length, limits.last, limits.first)
             else getString(R.string.counter, length, limits.last)
-        ui.counter.setTextColor(getColor(if (length in limits && (symbols || !DisplayText.hasSymbols(text))) R.color.white else R.color.red))
+        ui.counter.setTextColor(getColor(if (length in limits && (symbols || !DisplayText.hasSymbols(text))) R.color.text_dim else R.color.red))
     }
 
     private fun show(notice: Notice) = when (notice) {
@@ -422,14 +431,14 @@ class MainActivity : AppCompatActivity() {
         choose(title, resources.getStringArray(itemsArray).toList(), onPick)
 
     private fun choose(@StringRes title: Int, items: List<String>, onPick: (Int) -> Unit) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(title)
             .setItems(items.toTypedArray()) { _, index -> onPick(index) }
             .show()
     }
 
     private fun message(@StringRes title: Int, text: String) {
-        AlertDialog.Builder(this).setTitle(title).setMessage(text)
+        MaterialAlertDialogBuilder(this).setTitle(title).setMessage(text)
             .setPositiveButton(R.string.ok, null).show()
     }
 

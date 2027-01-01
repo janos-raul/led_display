@@ -12,7 +12,7 @@
     <string name="scan">Scan</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
-    <string name="ble_on">BLE  ON</string>
+    <string name="ble_on">BLE ON</string>
     <string name="ble_off">BLE OFF</string>
     <string name="display_test">Display Test</string>
     <string name="device_reset">Device Reset</string>
@@ -28,10 +28,11 @@
     <string name="connected_to">Connected to: %1$s</string>
     <string name="unknown_device">- unknown device (%1$s)</string>
 
-    <string name="set_brightness">Set Display Brightness</string>
     <string name="text_speed">Text scrolling speed</string>
     <string name="program_duration">Program duration</string>
-    <string name="terminal_hint">-terminal</string>
+    <string name="terminal_hint">Replies from the display appear here</string>
+    <string name="brightness_title">Display brightness</string>
+    <string name="brightness_value">Brightness  %1$d</string>
     <string name="default_text">"    LED Display !    "</string>
     <string name="counter">%1$d / %2$d</string>
     <string name="counter_min">%1$d / %2$d (at least %3$d)</string>
@@ -79,46 +80,46 @@
     <string name="permission_bluetooth_denied">The app needs the "Nearby devices" permission to connect to the display. You can allow it in the app settings.</string>
 
     <string-array name="info_items">
-        <item>-Display Hardware Info</item>
-        <item>-Display Software Info</item>
-        <item>-Custom Cmd</item>
-        <item>-Website</item>
+        <item>Display Hardware Info</item>
+        <item>Display Software Info</item>
+        <item>Custom Cmd</item>
+        <item>Website</item>
     </string-array>
     <string-array name="program_items">
-        <item>-Program 1:enable</item>
-        <item>-Program 1:disable</item>
-        <item>-Program 2:enable</item>
-        <item>-Program 2:disable</item>
-        <item>-Program 3:enable</item>
-        <item>-Program 3:disable</item>
-        <item>-Program 4:enable</item>
-        <item>-Program 4:disable</item>
-        <item>-Set Time</item>
+        <item>Program 1:enable</item>
+        <item>Program 1:disable</item>
+        <item>Program 2:enable</item>
+        <item>Program 2:disable</item>
+        <item>Program 3:enable</item>
+        <item>Program 3:disable</item>
+        <item>Program 4:enable</item>
+        <item>Program 4:disable</item>
+        <item>Set Time</item>
     </string-array>
     <string-array name="line_items">
-        <item>-Line 1 scroll right&gt;&gt;</item>
-        <item>-Line 1 scroll left&lt;&lt;</item>
-        <item>-Line 1 Text</item>
-        <item>-Line 2 scroll right&gt;&gt;</item>
-        <item>-Line 2 scroll left&lt;&lt;</item>
-        <item>-Line 2 Text</item>
-        <item>-Line 2x16 scroll right&gt;&gt;</item>
-        <item>-Line 2x16 scroll left&lt;&lt;</item>
-        <item>-Line 2x16 Text</item>
+        <item>Line 1 scroll right&gt;&gt;</item>
+        <item>Line 1 scroll left&lt;&lt;</item>
+        <item>Line 1 Text</item>
+        <item>Line 2 scroll right&gt;&gt;</item>
+        <item>Line 2 scroll left&lt;&lt;</item>
+        <item>Line 2 Text</item>
+        <item>Line 2x16 scroll right&gt;&gt;</item>
+        <item>Line 2x16 scroll left&lt;&lt;</item>
+        <item>Line 2x16 Text</item>
     </string-array>
     <string-array name="device_items">
-        <item>-Line 1:clock</item>
-        <item>-Line 1:date</item>
-        <item>-Line 1:temp</item>
-        <item>-Line 2:clock</item>
-        <item>-Line 2:date</item>
-        <item>-Line 2:temp</item>
-        <item>-Line 1 effect</item>
-        <item>-Line 1 invert</item>
-        <item>-Line 2 effect</item>
-        <item>-Line 2 invert</item>
-        <item>-Clock Summer DLS</item>
-        <item>-Clock Winter DLS</item>
+        <item>Line 1:clock</item>
+        <item>Line 1:date</item>
+        <item>Line 1:temp</item>
+        <item>Line 2:clock</item>
+        <item>Line 2:date</item>
+        <item>Line 2:temp</item>
+        <item>Line 1 effect</item>
+        <item>Line 1 invert</item>
+        <item>Line 2 effect</item>
+        <item>Line 2 invert</item>
+        <item>Clock Summer DLS</item>
+        <item>Clock Winter DLS</item>
     </string-array>
     <string-array name="device_selected">
         <item>Line 1 Clock Selected !</item>

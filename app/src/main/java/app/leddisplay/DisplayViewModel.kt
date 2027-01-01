@@ -142,6 +142,15 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
 
     fun connect(found: FoundDevice) {
         if (_state.value.phase != Phase.FOUND) return
+        val ble = _state.value.ble
+        connect(found.name ?: found.device.address) { listener ->
+            if (ble) BleLink(getApplication(), found.device, listener)
+            else ClassicLink(found.device, listener)
+        }
+    }
+
+    fun connect(name: String, createLink: (LinkListener) -> Link) {
+        if (link != null) return
         val parser = ReplyParser()
         var flushJob: Job? = null
         lateinit var newLink: Link
@@ -164,9 +173,7 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
                 viewModelScope.launch { if (link === newLink) lost() }
             }
         }
-        newLink =
-            if (_state.value.ble) BleLink(getApplication(), found.device, listener)
-            else ClassicLink(found.device, listener)
+        newLink = createLink(listener)
         link = newLink
         _state.update { it.copy(phase = Phase.CONNECTING) }
 
@@ -183,7 +190,7 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
             val commands = Channel<Outgoing>(Channel.UNLIMITED)
             queue = commands
             _state.update {
-                it.copy(phase = Phase.CONNECTED, connectedName = found.name ?: found.device.address)
+                it.copy(phase = Phase.CONNECTED, connectedName = name)
             }
             delay(SYNC_DELAY_MS)
             val sender = Sender(newLink.chunkSize, newLink.chunkDelayMs, newLink::write)
@@ -198,7 +205,10 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Queues a command. Commands go out one by one, in order. */
     fun send(command: Outgoing) {
-        if (queue?.trySend(command)?.isSuccess == true) _state.update { it.copy(terminal = "") }
+        val queue = queue ?: return
+        // Cleared first: the reply may arrive before trySend returns.
+        _state.update { it.copy(terminal = "") }
+        queue.trySend(command)
     }
 
     fun setBrightness(level: Int) {
