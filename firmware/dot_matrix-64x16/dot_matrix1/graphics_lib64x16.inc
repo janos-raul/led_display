@@ -59,6 +59,7 @@ clear_display_buffer:
 clear_loop:
     st z+, temp
     inc temp2
+    cpi temp2, 128
     brne clear_loop
 
     ret
@@ -80,6 +81,7 @@ fill_display_buffer:
 fill_loop:
     st z+, temp
     inc temp2
+    cpi temp2, 128
     brne fill_loop
 
     ret
@@ -694,6 +696,132 @@ pb_l2:
     brne pb_ln2_loop
 
     ret
+
+;------------------------------------------------------------------------------
+; FUNCTION: intro
+; Start animation, about 2 seconds: rings spread from the center, then a bar
+; sweeps from left to right and leaves the text behind it
+; Input: None
+; Output: None
+; Uses: temp - temp6, templ, temph, regl, regh, X, Y, Z, ln_dstr
+;------------------------------------------------------------------------------
+intro:
+    ; Rings: two circles per frame, radius 1 to 31
+    ldi temp5, 1
+intro_ring:
+    call clear_display_buffer
+    ldi x0, 32
+    ldi x1, 8
+    mov x2, temp5
+    call draw_circle
+    ldi x0, 32
+    ldi x1, 8
+    mov x2, temp5
+    lsr x2                ; second ring, half the radius
+    call draw_circle
+    call print_buffer
+    delayms20 2
+    subi temp5, -2
+    cpi temp5, 33
+    brlo intro_ring
+
+    ; Load the 16 characters into ln_dstr (8 bytes each, line 1 then line 2)
+    ldi yh, high(ln_dstr)
+    ldi yl, low(ln_dstr)
+    ldi zh, high(intro_text*2)
+    ldi zl, low(intro_text*2)
+    ldi temp5, 16
+intro_load:
+    ldi temp, byte3(intro_text*2)
+    out RAMPZ, temp
+    elpm temp2, z+
+    push zh
+    push zl
+    call load_memstr8x8
+    pop zl
+    pop zh
+    dec temp5
+    brne intro_load
+
+    ; Sweep: temp5 = column of the bar
+    clr temp5
+intro_sweep:
+    call intro_frame
+    call print_buffer
+    delayms20 1
+    subi temp5, -2
+    cpi temp5, 66
+    brlo intro_sweep
+    delayms20 25
+
+    ; print_str16 expects an empty ln_dstr
+    ldi yh, high(ln_dstr)
+    ldi yl, low(ln_dstr)
+    ldi temp2, 128
+    clr temp
+intro_clr:
+    st y+, temp
+    dec temp2
+    brne intro_clr
+    ret
+
+; One frame: text left of column temp5, the bar at temp5, nothing to the right
+intro_frame:
+    ldi zh, high(display_buffer)
+    ldi zl, low(display_buffer)
+    ldi yh, high(ln_dstr)
+    ldi yl, low(ln_dstr)
+    ldi temp6, 16         ; 16 pixel rows
+intro_row:
+    movw xl, yl
+    mov templ, temp5      ; columns to show, counted from this module
+    ldi temph, 8          ; 8 modules
+intro_mod:
+    ld temp, x
+    adiw x, 8
+    cpi templ, 8
+    brsh intro_full       ; bar is further right: whole byte
+    ldi temp2, 0xff       ; pixels from the bar on
+    ldi temp3, 0x80       ; the bar
+    mov temp4, templ
+    tst temp4
+    breq intro_mask
+intro_shift:
+    lsr temp2
+    lsr temp3
+    dec temp4
+    brne intro_shift
+intro_mask:
+    com temp2
+    and temp, temp2
+    or temp, temp3
+    st z+, temp
+    dec temph
+    breq intro_next
+    clr temp              ; modules right of the bar stay empty
+intro_empty:
+    st z+, temp
+    dec temph
+    brne intro_empty
+    jmp intro_next
+intro_full:
+    st z+, temp
+    subi templ, 8
+    dec temph
+    brne intro_mod
+intro_next:
+    adiw y, 1
+    cpi temp6, 9          ; after row 8 go on with line 2
+    brne intro_same
+    adiw y, 56
+intro_same:
+    dec temp6
+    brne intro_row
+    ret
+
+; 2 x 8 characters, keep the version the same as in table_bluver
+intro_text:
+.db "LED  1.9 Display"
 
 ;==============================================================================
 ; USAGE EXAMPLE

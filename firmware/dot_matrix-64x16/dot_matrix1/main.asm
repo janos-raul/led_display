@@ -302,7 +302,7 @@ delayms20 5
 call dsp_init
 delayms20 5
 call dsp_clr
-call print_version
+call intro
 call read_temp
 delayms20 25
 
