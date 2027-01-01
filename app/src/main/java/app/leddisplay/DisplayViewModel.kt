@@ -8,6 +8,8 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
+import android.content.Intent
+import android.os.PowerManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.leddisplay.bluetooth.BleLink
@@ -67,6 +69,11 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
     private var link: Link? = null
     private var queue: Channel<Outgoing>? = null
     private var connectionJob: Job? = null
+    private var backgroundJob: Job? = null
+    private val service = Intent(app, ConnectionService::class.java)
+    private val wakeLock = app.getSystemService(PowerManager::class.java)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "leddisplay:disconnect")
+        .apply { setReferenceCounted(false) }
 
     val bluetoothAvailable: Boolean get() = adapter != null
     val bluetoothOn: Boolean get() = adapter?.isEnabled == true
@@ -175,7 +182,13 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
         }
         newLink = createLink(listener)
         link = newLink
-        _state.update { it.copy(phase = Phase.CONNECTING) }
+        _state.update { it.copy(phase = Phase.CONNECTING, terminal = "") }
+        ConnectionService.onAppRemoved = ::disconnect
+        try {
+            getApplication<Application>().startService(service)
+        } catch (_: IllegalStateException) {
+            // The app just left the screen. The disconnect in the background still works.
+        }
 
         connectionJob = viewModelScope.launch {
             try {
@@ -221,6 +234,28 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(terminal = "", target = null, targetLabel = null) }
     }
 
+    /** The module hangs if the app ends while connected, so the connection is not kept for long. */
+    fun onBackground() {
+        if (link == null) return
+        // With the screen off the phone would sleep and the delay would not end.
+        wakeLock.acquire(BACKGROUND_MS + 5_000)
+        backgroundJob = viewModelScope.launch {
+            delay(BACKGROUND_MS)
+            if (link != null) {
+                closeLink()
+                val text = getApplication<Application>().getString(R.string.background_disconnect)
+                _state.update { it.copy(terminal = text) }
+            }
+            wakeLock.release()
+        }
+    }
+
+    fun onForeground() {
+        backgroundJob?.cancel()
+        backgroundJob = null
+        wakeLock.release()
+    }
+
     private fun lost() {
         closeLink()
         noticeChannel.trySend(Notice.CONNECTION_LOST)
@@ -231,6 +266,7 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
         link = null
         queue = null
         old?.close()
+        getApplication<Application>().stopService(service)
         connectionJob?.cancel()
         connectionJob = null
         _state.update { it.copy(phase = Phase.IDLE, devices = emptyList(), connectedName = "") }
@@ -249,12 +285,16 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
     override fun onCleared() {
         link?.close()
         link = null
+        ConnectionService.onAppRemoved = null
+        getApplication<Application>().stopService(service)
+        wakeLock.release()
     }
 
     val scanNeedsLocation: Boolean get() = BluetoothPermissions.scanNeedsLocation()
 
     private companion object {
         const val SCAN_MS = 2_000L
+        const val BACKGROUND_MS = 10_000L
         const val SYNC_DELAY_MS = 500L
         const val PARTIAL_REPLY_MS = 300L
         const val MAX_TERMINAL_CHARS = 20_000

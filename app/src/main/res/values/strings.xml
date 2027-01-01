@@ -82,6 +82,7 @@
     <string name="nothing_paired">No paired device. Pair the display in the Bluetooth settings of the phone first.</string>
     <string name="scan_failed">The scan could not start. Wait half a minute and try again.</string>
     <string name="connect_failed">Bluetooth connection failed. Please try again. In classic mode the device must be paired first.</string>
+    <string name="background_disconnect">Disconnected: the app was in the background for 10 seconds. Tap Scan to connect again.</string>
     <string name="connection_lost">The connection to the display was lost.</string>
     <string name="permission_title">Permission needed</string>
     <string name="permission_location_why">This Android version only lets apps search for Bluetooth devices with the location permission. This app uses it only to find your display. It never reads or stores your location.</string>

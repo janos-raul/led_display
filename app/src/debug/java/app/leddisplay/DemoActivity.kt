@@ -20,7 +20,9 @@ private class DemoLink(private val listener: LinkListener) : Link {
     private val buffer = ArrayList<Byte>()
 
     override suspend fun open() = Unit
-    override fun close() = Unit
+    override fun close() {
+        Log.i("DemoLink", "closed")
+    }
 
     override suspend fun write(bytes: ByteArray) {
         buffer += bytes.toList()

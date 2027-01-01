@@ -17,6 +17,9 @@
         android:maxSdkVersion="30"
         tools:ignore="CoarseFineLocation" />
 
+    <!-- Disconnect on time when the screen is off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <uses-feature android:name="android.hardware.bluetooth" android:required="true" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- The old permission would otherwise imply that location hardware is required. -->
@@ -38,5 +41,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".ConnectionService"
+            android:exported="false"
+            android:stopWithTask="false" />
     </application>
 </manifest>

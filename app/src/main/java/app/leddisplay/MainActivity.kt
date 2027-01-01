@@ -158,6 +158,17 @@ open class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        model.onForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Turning the phone also stops the activity, but it comes right back.
+        if (!isChangingConfigurations) model.onBackground()
+    }
+
     private fun quit() {
         model.disconnect()
         finishAndRemoveTask()
