@@ -725,23 +725,10 @@ intro_ring:
     cpi temp5, 33
     brlo intro_ring
 
-    ; Load the 16 characters into ln_dstr (8 bytes each, line 1 then line 2)
-    ldi yh, high(ln_dstr)
-    ldi yl, low(ln_dstr)
     ldi zh, high(intro_text*2)
     ldi zl, low(intro_text*2)
-    ldi temp5, 16
-intro_load:
-    ldi temp, byte3(intro_text*2)
-    out RAMPZ, temp
-    elpm temp2, z+
-    push zh
-    push zl
-    call load_memstr8x8
-    pop zl
-    pop zh
-    dec temp5
-    brne intro_load
+    ldi temp6, byte3(intro_text*2)
+    call load_text
 
     ; Sweep: temp5 = column of the bar
     clr temp5
@@ -754,15 +741,36 @@ intro_sweep:
     brlo intro_sweep
     delayms20 25
 
-    ; print_str16 expects an empty ln_dstr
+    jmp clear_text
+
+; Load 16 characters into ln_dstr (8 bytes each, line 1 then line 2)
+; Input: temp6:Z = text in flash. Uses temp, temp2, temp4, temp5, Y, Z
+load_text:
+    ldi yh, high(ln_dstr)
+    ldi yl, low(ln_dstr)
+    ldi temp5, 16
+load_text_chr:
+    out RAMPZ, temp6
+    elpm temp2, z+
+    push zh
+    push zl
+    call load_memstr8x8
+    pop zl
+    pop zh
+    dec temp5
+    brne load_text_chr
+    ret
+
+; print_str16 expects an empty ln_dstr
+clear_text:
     ldi yh, high(ln_dstr)
     ldi yl, low(ln_dstr)
     ldi temp2, 128
     clr temp
-intro_clr:
+clear_text_b:
     st y+, temp
     dec temp2
-    brne intro_clr
+    brne clear_text_b
     ret
 
 ; One frame: text left of column temp5, the bar at temp5, nothing to the right
@@ -822,6 +830,261 @@ intro_same:
 ; 2 x 8 characters, keep the version the same as in table_bluver
 intro_text:
 .db "LED  1.9 Display"
+
+;------------------------------------------------------------------------------
+; FUNCTION: display_test
+; Test of all modules, about 50 seconds. Any received command ends it at once
+; and is then executed:
+;   1. module names: 1-8 on line 1, A-H on line 2
+;   2. one module after the other fully lit
+;   3. rows from top to bottom, columns from left to right
+;   4. checkerboard, then inverted
+;   5. brightness levels 0 to 14
+;   6. all LEDs lit for 30 seconds
+; The caller restores the saved mode and brightness
+; Input: None
+; Output: None
+; Uses: temp - temp6, templ, temph, regl, regh, X, Y, Z, ln_dstr
+;------------------------------------------------------------------------------
+.equ TEST_DIM = 2             ; brightness while many LEDs are lit
+
+display_test:
+    call dtest_run
+    jmp clear_text
+
+dtest_run:
+    ; 1. Module names
+    ldi temp, TEST_DIM
+    call dtest_bright
+    ldi zh, high(dtest_names*2)
+    ldi zl, low(dtest_names*2)
+    ldi temp6, byte3(dtest_names*2)
+    call load_text
+    ldi temp5, 64             ; the whole text
+    call intro_frame
+    call print_buffer
+    ldi temp, 150
+    call dtest_wait
+    brcc dtest_go1
+    ret
+dtest_go1:
+
+    ; 2. Modules, temp5 = 0 to 15
+    clr temp5
+dtest_mod:
+    call clear_display_buffer
+    mov temp, temp5
+    andi temp, 0x07
+    sbrc temp5, 3
+    subi temp, -64            ; line 2
+    call dtest_addr
+    ldi temp, 0xff
+    ldi temp2, 8
+dtest_mod_row:
+    st z, temp
+    adiw z, 8
+    dec temp2
+    brne dtest_mod_row
+    call print_buffer
+    ldi temp, 10
+    call dtest_wait
+    brcc dtest_go2
+    ret
+dtest_go2:
+    inc temp5
+    cpi temp5, 16
+    brne dtest_mod
+
+    ; 3. Rows, temp5 = 0 to 15
+    clr temp5
+dtest_row:
+    call clear_display_buffer
+    mov temp, temp5
+    lsl temp
+    lsl temp
+    lsl temp
+    call dtest_addr
+    ldi temp, 0xff
+    ldi temp2, 8
+dtest_row_mod:
+    st z+, temp
+    dec temp2
+    brne dtest_row_mod
+    call print_buffer
+    ldi temp, 6
+    call dtest_wait
+    brcs dtest_end
+    inc temp5
+    cpi temp5, 16
+    brne dtest_row
+
+    ; Columns, temp5 = 0 to 7 (module), temp6 = bit of the column
+    clr temp5
+dtest_col_mod:
+    ldi temp6, 0x80
+dtest_col:
+    call clear_display_buffer
+    mov temp, temp5
+    call dtest_addr
+    ldi temp2, 16
+dtest_col_row:
+    st z, temp6
+    adiw z, 8
+    dec temp2
+    brne dtest_col_row
+    call print_buffer
+    ldi temp, 2
+    call dtest_wait
+    brcs dtest_end
+    lsr temp6
+    brne dtest_col
+    inc temp5
+    cpi temp5, 8
+    brne dtest_col_mod
+
+    ; 4. Checkerboard
+    ldi temp, 0xaa
+    call dtest_fill
+    ldi temp, 75
+    call dtest_wait
+    brcs dtest_end
+    ldi temp, 0x55
+    call dtest_fill
+    ldi temp, 75
+    call dtest_wait
+    brcs dtest_end
+    jmp dtest_light
+
+dtest_end:                    ; in the middle, in reach of all branches
+    ret
+
+    ; 5. Brightness, templ = level
+dtest_light:
+    clr templ
+dtest_level:
+    push templ
+    ldi zh, high(dtest_level_txt*2)
+    ldi zl, low(dtest_level_txt*2)
+    ldi temp6, byte3(dtest_level_txt*2)
+    call load_text
+    pop templ
+    ; digits at character 7 and 8 of line 1
+    ldi yh, high(ln_dstr+48)
+    ldi yl, low(ln_dstr+48)
+    ldi temp2, '0'
+    cpi templ, 10
+    brlo dtest_tens
+    ldi temp2, '1'
+dtest_tens:
+    call load_memstr8x8
+    mov temp2, templ
+    cpi temp2, 10
+    brlo dtest_ones
+    subi temp2, 10
+dtest_ones:
+    subi temp2, -'0'
+    call load_memstr8x8
+    ; bar on line 2: 4 columns for each level
+    ldi yh, high(ln_dstr+64)
+    ldi yl, low(ln_dstr+64)
+    mov temp5, templ
+    inc temp5
+dtest_bar:
+    ldi temp, 0xf0
+    cpi temp5, 2
+    brlo dtest_bar_half
+    ldi temp, 0xff
+dtest_bar_half:
+    std y+2, temp
+    std y+3, temp
+    std y+4, temp
+    std y+5, temp
+    adiw y, 8
+    subi temp5, 2
+    breq dtest_bar_end
+    brcc dtest_bar
+dtest_bar_end:
+    push templ
+    ldi temp5, 64
+    call intro_frame
+    call print_buffer
+    pop templ
+    mov temp, templ
+    call dtest_bright
+    ldi temp, 15
+    call dtest_wait
+    brcs dtest_end
+    inc templ
+    cpi templ, 15
+    brne dtest_level
+
+    ; 6. All LEDs, dimmed before they are lit
+    ldi temp, TEST_DIM
+    call dtest_bright
+    call fill_display_buffer
+    call print_buffer
+    ldi temp5, 30
+dtest_all:
+    ldi temp, 50              ; 1 second
+    call dtest_wait
+    brcs dtest_all_end
+    dec temp5
+    brne dtest_all
+dtest_all_end:
+    ret
+
+; Z = display_buffer + temp
+dtest_addr:
+    ldi zh, high(display_buffer)
+    ldi zl, low(display_buffer)
+    add zl, temp
+    brcc dtest_addr_x
+    inc zh
+dtest_addr_x:
+    ret
+
+; Fill with temp, every other row inverted, and show it. Uses temp - temp4, Z
+dtest_fill:
+    ldi zh, high(display_buffer)
+    ldi zl, low(display_buffer)
+    ldi temp2, 16
+dtest_fill_row:
+    ldi temp3, 8
+dtest_fill_mod:
+    st z+, temp
+    dec temp3
+    brne dtest_fill_mod
+    com temp
+    dec temp2
+    brne dtest_fill_row
+    jmp print_buffer
+
+; Brightness of all modules = temp (0-15)
+dtest_bright:
+    sts max7291_data, temp
+    ldi temp, 0x0a
+    sts max7291_adr, temp
+    call send_16b16
+    jmp dsp_en
+
+; Wait temp x 20 ms. Carry set: a command was received, end the test
+dtest_wait:
+    call wait_20ms
+    lds temp2, flag_reg2
+    sbrc temp2, blu_rx
+    jmp dtest_wait_cmd
+    dec temp
+    brne dtest_wait
+    clc
+    ret
+dtest_wait_cmd:
+    sec
+    ret
+
+dtest_names:
+.db "12345678ABCDEFGH"
+dtest_level_txt:
+.db "Light           "
 
 ;==============================================================================
 ; USAGE EXAMPLE

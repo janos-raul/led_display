@@ -92,34 +92,6 @@ sts dsp_16reg,temp
 call print_str16x16
 ret
 
-wday_dsp:
-ldi yh,high(ln_str)
-ldi yl,low(ln_str)
-
-ldi temp,'w'
-st y+,temp
-ldi temp,'d'
-st y+,temp
-ldi temp,'a'
-st y+,temp
-ldi temp,'y'
-st y+,temp
-ldi temp,' '
-st y+,temp
-
-lds temp,wday
-andi temp,0x0f
-ori temp,0x30
-st y+,temp
-
-ldi temp,0xff
-st y,temp
-lds temp,dsp_8reg
-sbr temp,0x40 ; ln2 putstring
-sts dsp_8reg,temp
-call print_str16
-ret
-
 load_clkstring:
 ldi yh,high(ln_str)
 ldi yl,low(ln_str)
@@ -5556,26 +5528,6 @@ ldi temp,0x01
 sts max7291_data,temp
 call send_16b16
 call dsp_en
-ret
-
-dsp_sftest:
-ldi temp,0x0a ;intensity
-sts max7291_adr,temp
-ldi temp,2
-sts max7291_data,temp
-call send_16b16
-call dsp_en
-ldi temp,0xff
-sts max7291_data,temp
-ldi temp,1
-sts max7291_adr,temp
-sf_testloop:
-call send_16b16
-call dsp_en
-inc temp
-sts max7291_adr,temp
-cpi temp,9
-brne sf_testloop
 ret
 
 dsp_clr:

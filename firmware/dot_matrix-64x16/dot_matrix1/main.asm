@@ -627,170 +627,6 @@ jmp main
 
 
 
-/*
-  ; Draw horizontal line at Y=8, from X=10 to X=50
-  ldi y0, 8       ; Y
-  ldi x1, 10      ; X1 
-  ldi x2, 50      ; X2
-  call draw_hline
-
-  ; Draw vertical line at X=32, from Y=2 to Y=14
-  ldi x0, 32      ; X
-  ldi y1, 2       ; Y1
-  ldi y2, 14      ; Y2
-  call draw_vline
-  */
-
-  print_wday:
-  call clear_display_buffer
-  call wday_dsp
-  delay 10
-  ret
-
-  draw_lines:
-  call clear_display_buffer
-
-  ldi x1, 10      ; X1
-  ldi y1, 5       ; Y1
-  ldi x2, 50      ; X2
-  ldi y2, 14      ; Y2
-  call draw_line_bresenham
-
-  ldi x1, 2       ; X1
-  ldi y1, 5       ; Y1
-  ldi x2, 30      ; X2
-  ldi y2, 15      ; Y2
-  call draw_line_bresenham
-
-  call print_buffer
-  delay 3
-ret
-
-draw_rects:
-  call clear_display_buffer
-
-  ; Draw rect
-  ldi y1, 4       ; Y1
-  ldi y2, 12	  ; Y2
-  ldi x1, 10      ; X1 
-  ldi x2, 50      ; X2
-  call draw_rect
-
-  ; Draw rect
-  ldi y1, 7       ; Y1
-  ldi y2, 12	  ; Y2
-  ldi x1, 2       ; X1
-  ldi x2, 20      ; X2
-  call draw_rect
-
-    ; Draw filled rect
-  ldi y1, 1       ; Y1
-  ldi y2, 6       ; Y2
-  ldi x1, 25      ; X1
-  ldi x2, 40      ; X2
-  call draw_rect_filled
-
-  call print_buffer
-  delay 3
-ret
-
-  draw_test:
-      call clear_display_buffer
-
-      ; Manually draw 5 pixels in a row
-      ldi x0, 10
-      ldi y0, 8
-      call set_pixel
-
-      ldi r16, 11
-      ldi r17, 8
-      call set_pixel
-
-      ldi r16, 12
-      ldi r17, 8
-      call set_pixel
-
-      ldi r16, 13
-      ldi r17, 8
-      call set_pixel
-
-      ldi r16, 14
-      ldi r17, 8
-      call set_pixel
-
-      call print_buffer
-      delay 2
-      ret
-
-print_ocircles:
-call clear_display_buffer
-
-ldi center_x,8
-ldi center_y,8
-ldi radius,6 
-call draw_circle
-call print_buffer
-delay 2
-ldi center_x,20
-ldi center_y,8
-ldi radius,7 
-call draw_circle
-call print_buffer
-delay 2
-ldi center_x,32
-ldi center_y,8
-ldi radius,8 
-call draw_circle
-call print_buffer
-delay 2
-ldi center_x,44
-ldi center_y,8
-ldi radius,4 
-call draw_circle
-call print_buffer
-
-delay 5
-ret
-
-
-  draw_olympic_rings:
-      call clear_display_buffer
-
-      ; Top row - 3 circles
-      ; Blue ring (left)
-      ldi x0, 10      ; Center X
-      ldi x1, 6       ; Center Y
-      ldi x2, 5       ; Radius
-      call draw_circle
-
-      ; Black ring (center)
-      ldi x0, 32      ; Center X
-      ldi x1, 6       ; Center Y
-      ldi x2, 5       ; Radius
-      call draw_circle
-
-      ; Red ring (right)
-      ldi x0, 54      ; Center X
-      ldi x1, 6       ; Center Y
-      ldi x2, 5       ; Radius
-      call draw_circle
-
-      ; Bottom row - 2 circles (offset)
-      ; Yellow ring (left-center)
-      ldi x0, 21      ; Center X
-      ldi x1, 11      ; Center Y
-      ldi x2, 5       ; Radius
-      call draw_circle
-
-      ; Green ring (right-center)
-      ldi x0, 43      ; Center X
-      ldi x1, 11      ; Center Y
-      ldi x2, 5       ; Radius
-      call draw_circle
-
-      call print_buffer
-	  delay 15
-      ret
 
 p1_prg:
 lds temp,flag_reg1
@@ -808,7 +644,6 @@ breq p1_prg_exe
 ret
 
 p1_prg_exe:
-;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -891,7 +726,6 @@ breq p2_prg_exe
 ret
 
 p2_prg_exe:
-;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -974,7 +808,6 @@ breq p3_prg_exe
 ret
 
 p3_prg_exe:
-;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -1057,7 +890,6 @@ breq p4_prg_exe
 ret
 
 p4_prg_exe:
-;call print_wday
 lds temp,ln1_speed
 sts mem_save3,temp
 lds temp,dsp_st16reg0
@@ -2623,13 +2455,9 @@ call load_mem_dsp
 ret
 soft_test_exe:     ;***********************************************
 call send_okbl
-call print_wday
-call draw_lines
-call draw_rects
-call draw_olympic_rings
-call dsp_sftest
-delay 15
+call display_test
 call dsp_restore
+call eff_restore		;saved brightness
 ret
 sum_exec:
 ldi xl,low(sumee)

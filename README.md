@@ -79,7 +79,7 @@ The display can also be controlled from any Bluetooth serial terminal. Every com
 |---|---|
 | `?` | Display info |
 | `x` | Clear the display |
-| `t` | Display test |
+| `t` | Display test, about 50 seconds; any other command ends it |
 | `r` | Reset |
 | `y` | Read the brightness |
 | `i=NN` | Set the brightness, 00 to 14 |
