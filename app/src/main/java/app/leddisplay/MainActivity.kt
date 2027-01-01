@@ -147,7 +147,7 @@ open class MainActivity : AppCompatActivity() {
             missing.isEmpty() ->
                 if (model.bluetoothOn) model.search()
                 else askBluetoothOn.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
-            // Only BLE on Android 6-11 gets here with the location permission.
+            // Only BLE on Android 7-11 gets here with the location permission.
             model.scanNeedsLocation -> MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.permission_title)
                 .setMessage(R.string.permission_location_why)

@@ -32,7 +32,7 @@ interface LinkListener {
 class IncompatibleDeviceException : IOException("FFE0/FFE1 not found")
 
 object BluetoothPermissions {
-    /** What has to be asked at run time. Location only for BLE scans on Android 6-11. */
+    /** What has to be asked at run time. Location only for BLE scans on Android 7-11. */
     fun required(ble: Boolean, sdk: Int = Build.VERSION.SDK_INT): List<String> = when {
         sdk >= Build.VERSION_CODES.S && ble ->
             listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)

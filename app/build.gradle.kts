@@ -19,10 +19,10 @@ android {
     defaultConfig {
         // Must stay exactly like this: it identifies the existing Play listing.
         applicationId = "appinventor.ai_janos_szabo.LED_MATRIX_BLE"
-        minSdk = 23
+        minSdk = 24
         // Required by Google Play for updates since 31 August 2026.
         targetSdk = 36
-        versionCode = 49
+        versionCode = 50
         versionName = "3.0"
     }
 

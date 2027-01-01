@@ -2,7 +2,7 @@
 
 An Android app and AVR firmware for a 64x16 pixel LED matrix display, controlled over Bluetooth.
 
-- **`app/`**: Android app in Kotlin, Android 6 or newer. It connects over BLE or classic Bluetooth (SPP).
+- **`app/`**: Android app in Kotlin, Android 7 or newer. It connects over BLE or classic Bluetooth (SPP).
 - **`firmware/`**: ATmega1284P firmware in AVR assembly.
 
 **[Get the Android app on Google Play](https://play.google.com/store/apps/details?id=appinventor.ai_janos_szabo.LED_MATRIX_BLE)**
