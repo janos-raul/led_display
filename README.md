@@ -4,6 +4,7 @@ An Android app and AVR firmware for a 64x16 pixel LED matrix display, controlled
 
 - **`app/`**: Android app in Kotlin, Android 7 or newer. It connects over BLE or classic Bluetooth (SPP).
 - **`firmware/`**: ATmega1284P firmware in AVR assembly.
+- **`hardware/`**: schematics, KiCad and Gerber files, and the parts list.
 
 **[Get the Android app on Google Play](https://play.google.com/store/apps/details?id=appinventor.ai_janos_szabo.LED_MATRIX_BLE)**
 
@@ -30,7 +31,7 @@ Display pins: data PA0, clock PA1, row 1 select PA3, row 2 select PA5. The firmw
 
 ## Hardware
 
-The display is built from one controller board and four LED boards, two for each row.
+The display is built from one controller board and four LED boards, two for each row. **[Schematics, KiCad files, Gerber files and parts list](hardware/README.md)**
 
 ### Controller board
 
@@ -57,16 +58,18 @@ The display is built from one controller board and four LED boards, two for each
 
 | Controller LINE connector | LED board J1 |
 |---|---|
-| 1 data | 3 DIN |
-| 2 clock | 4 CLK |
-| 3 select | 5 EN |
-| 4 GND | 6 GND |
+| DO (data) | DIN |
+| CLK (clock) | CLK |
+| EN (select) | EN |
+| GND | GND, next to EN |
+
+The names are printed on the boards. Follow them and not the pin numbers, which differ between the schematic and the KiCad files.
 
 J1 is the input of an LED board and J2 the output. Connect J2 of the first board in a row to J1 of the second, signal by signal; this also passes on the 12 V.
 
-The LED boards need their own 12 V supply on J1 pins 1 (12 V) and 2 (GND). The complete 64x16 display takes up to 65 W at the highest brightness.
+The LED boards need their own 12 V supply on J1, at 12V and the GND next to it. The complete 64x16 display takes up to 65 W at the highest brightness.
 
-The schematics and KiCad files are in [dot_matrix-128x48](https://github.com/janos-raul/dot_matrix-128x48), a larger display built from the same boards: [controller schematic](https://github.com/janos-raul/dot_matrix-128x48/blob/main/pdf_docs/dot_mainb.pdf), [LED board schematic](https://github.com/janos-raul/dot_matrix-128x48/blob/main/pdf_docs/DOTM_M4.pdf), [KiCad files](https://github.com/janos-raul/dot_matrix-128x48/tree/main/kicad).
+The same boards are also used in a larger display, [dot_matrix-128x48](https://github.com/janos-raul/dot_matrix-128x48).
 
 ## Ready-made firmware
 

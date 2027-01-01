@@ -26,3 +26,9 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+
+# --- KiCad local files ---
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
