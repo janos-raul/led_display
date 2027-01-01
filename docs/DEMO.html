@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pictures – LED Display</title>
+<meta name="description" content="Pictures of the real 64x16 LED display: start screen, scrolling text, emojis and display test.">
+<meta name="theme-color" content="#101114">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23101114'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff3b30'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: dark; --card: #1c1e23; --line: #2e3138; --text: #ecedef; --dim: #a9adb5; --accent: #ff7a70; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #101114; color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+img { display: block; width: 100%; height: auto; border-radius: 12px; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; margin: .5rem 0 .5rem; }
+h2 { font-size: 1.5rem; line-height: 1.3; margin: 3.5rem 0 .75rem; }
+p { margin: .5rem 0 1rem; max-width: 42rem; }
+a { color: var(--accent); }
+.lead { font-size: 1.2rem; color: var(--dim); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; }
+figure { margin: 0; }
+figcaption { margin-top: .5rem; color: var(--dim); font-size: .95rem; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">LED Display</a></p>
+<h1>Pictures of the real display</h1>
+<p class="lead">16 modules of 8x8 LEDs running firmware 1.9. The pictures are taken from a video.</p>
+
+<h2>Start screen</h2>
+<p>After power-on, rings spread from the center. Then a bar sweeps over the display and leaves the name and version behind it.</p>
+<div class="grid">
+<figure><img src="images/start-rings.jpg" width="900" height="264" loading="lazy" alt="Rings spreading from the center"></figure>
+<figure><img src="images/start-text.jpg" width="900" height="268" loading="lazy" alt="Start screen with the text LED 1.9 Display"></figure>
+</div>
+
+<h2>Two independent lines</h2>
+<p>Each line has its own mode.</p>
+<div class="grid">
+<figure><img src="images/scrolling.jpg" width="900" height="230" loading="lazy" alt="Static text on line 1, scrolling text on line 2"><figcaption>Static text with a heart on line 1, a longer text scrolling on line 2</figcaption></figure>
+<figure><img src="images/emojis.jpg" width="900" height="244" loading="lazy" alt="Emojis on line 2"><figcaption>Heart, star, snowflake and sun in the small font</figcaption></figure>
+</div>
+
+<h2>Display test</h2>
+<p>Started with <strong>Display Test</strong> in the app. It takes about 50 seconds, and any other command ends it.</p>
+<div class="grid">
+<figure><img src="images/test-1-names.jpg" width="900" height="242" loading="lazy" alt="Modules named 1 to 8 and A to H"><figcaption><strong>1. Module names.</strong> A module in the wrong place or turned around is easy to spot.</figcaption></figure>
+<figure><img src="images/test-2-modules.jpg" width="900" height="242" loading="lazy" alt="A single module fully lit"><figcaption><strong>2. Modules.</strong> One after the other.</figcaption></figure>
+<figure><img src="images/test-3-rows.jpg" width="900" height="242" loading="lazy" alt="One row lit"><figcaption><strong>3. Rows.</strong> A line moves from top to bottom.</figcaption></figure>
+<figure><img src="images/test-3-columns.jpg" width="900" height="242" loading="lazy" alt="One column lit"><figcaption><strong>3. Columns.</strong> Then a line moves from left to right.</figcaption></figure>
+<figure><img src="images/test-4-checkerboard.jpg" width="900" height="242" loading="lazy" alt="Checkerboard pattern"><figcaption><strong>4. Checkerboard.</strong> Every other LED is lit, then the opposite ones.</figcaption></figure>
+<figure><img src="images/test-5-brightness.jpg" width="900" height="242" loading="lazy" alt="Brightness level with a bar"><figcaption><strong>5. Brightness.</strong> All levels from 0 to 14, with a growing bar.</figcaption></figure>
+<figure><img src="images/test-6-all.jpg" width="900" height="242" loading="lazy" alt="All LEDs lit"><figcaption><strong>6. All LEDs for 30 seconds.</strong> Shows dead LEDs and whether the power supply is strong enough.</figcaption></figure>
+</div>
+
+<footer>
+<a href="./">Back to the start page</a>
+<a href="privacy/">Privacy policy</a>
+<a href="https://github.com/janos-raul/led_display">Source code on GitHub</a>
+</footer>
+</main>
+</body>
+</html>

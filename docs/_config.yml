@@ -1,0 +1,2 @@
+# DEMO.md is for GitHub. The website uses DEMO.html.
+exclude: [DEMO.md]
