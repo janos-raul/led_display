@@ -24,6 +24,18 @@ Display pins: data PA0, clock PA1, row 1 select PA3, row 2 select PA5. The firmw
 
 Schematics and boards for a larger display from the same family are in [dot_matrix-128x48](https://github.com/janos-raul/dot_matrix-128x48).
 
+## Ready-made firmware
+
+Download `led_display_64x16.hex` and `led_display_64x16.eep` from [Releases](https://github.com/janos-raul/led_display/releases) and program both with an ISP programmer. For example, with a USBasp:
+
+```
+avrdude -c usbasp -p m1284p -U flash:w:led_display_64x16.hex:i -U eeprom:w:led_display_64x16.eep:i
+```
+
+The fuses must select the external 20 MHz crystal. Writing the EEPROM replaces the texts and settings saved on the display.
+
+This build uses the default unlock code: send `psw0000` once to turn off the demo message described below.
+
 ## Building the firmware
 
 1. Open `firmware/dot_matrix-64x16/dot_matrix-64x16-com_0.atsln` in Microchip Studio (Atmel Studio 7).
@@ -65,3 +77,7 @@ The display can also be controlled from any Bluetooth serial terminal. Every com
 | `pc` | Read the programs |
 
 In large text and programs, `??` shows a smiley.
+
+## License
+
+[MIT](LICENSE)
