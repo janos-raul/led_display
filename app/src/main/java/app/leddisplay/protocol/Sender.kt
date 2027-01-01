@@ -9,7 +9,7 @@ class Sender(
     private val write: suspend (ByteArray) -> Unit,
 ) {
     suspend fun send(command: Outgoing) {
-        val chunks = Framing.chunks(Framing.encode(command.body), chunkSize)
+        val chunks = Framing.chunks(Framing.encode(command.body, command.symbols), chunkSize)
         chunks.forEachIndexed { index, chunk ->
             if (index > 0) delay(chunkDelayMs)
             write(chunk)
@@ -27,7 +27,7 @@ class Sender(
 }
 
 /** A command plus the pause the firmware needs after it. */
-data class Outgoing(val body: String, val gapMs: Long) {
+data class Outgoing(val body: String, val gapMs: Long, val symbols: Boolean = false) {
     companion object {
         /**
          * The firmware copies text from its receive buffer to EEPROM byte by byte, while new data
@@ -38,7 +38,7 @@ data class Outgoing(val body: String, val gapMs: Long) {
         const val TEXT_GAP_MS = 1000L
         const val SHORT_GAP_MS = 100L
 
-        fun text(body: String) = Outgoing(body, TEXT_GAP_MS)
+        fun text(body: String, symbols: Boolean = false) = Outgoing(body, TEXT_GAP_MS, symbols)
         fun short(body: String) = Outgoing(body, SHORT_GAP_MS)
     }
 }

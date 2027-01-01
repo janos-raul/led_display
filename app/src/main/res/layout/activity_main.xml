@@ -242,13 +242,60 @@
                 android:src="@drawable/send" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <Button
+                android:id="@+id/heart"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/button"
+                android:contentDescription="@string/insert_heart"
+                android:minWidth="0dp"
+                android:text="❤"
+                android:textColor="@color/red"
+                android:textSize="20sp"
+                android:visibility="gone"
+                tools:ignore="HardcodedText" />
+
+            <Button
+                android:id="@+id/smiley"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/button"
+                android:contentDescription="@string/insert_smiley"
+                android:minWidth="0dp"
+                android:text="🙂"
+                android:textColor="@color/red"
+                android:textSize="20sp"
+                android:visibility="gone"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:id="@+id/counter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/counter"
+            android:id="@+id/smileyHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="6dp"
-            android:textColor="@color/white"
-            android:textSize="14sp" />
+            android:text="@string/smiley_hint"
+            android:textColor="@color/amber"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
         <ScrollView
             android:id="@+id/terminalScroll"

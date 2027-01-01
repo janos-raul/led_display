@@ -63,8 +63,11 @@ enum class Direction(val code: Char) { LEFT('l'), RIGHT('r') }
 
 /** Where the text goes. The firmware has different length limits for each. */
 sealed interface TextTarget {
-    /** Limits found in the firmware, in characters, without the 0D. */
+    /** Limits found in the firmware, in symbols shown, without the 0D. */
     val lengthRange: IntRange
+
+    /** Heart and smiley exist only in the 16x16 font and the code that feeds it. */
+    val supportsSymbols: Boolean
 
     data class Scroll(val line: DisplayLine, val direction: Direction) : TextTarget {
         override val lengthRange
@@ -73,10 +76,12 @@ sealed interface TextTarget {
                 direction == Direction.LEFT -> 5..198
                 else -> 5..199
             }
+        override val supportsSymbols get() = line == DisplayLine.BOTH
     }
 
     data class Static(val line: DisplayLine) : TextTarget {
         override val lengthRange get() = if (line == DisplayLine.BOTH) 1..4 else 1..8
+        override val supportsSymbols get() = line == DisplayLine.BOTH
     }
 
     data class Program(val number: Int) : TextTarget {
@@ -85,6 +90,7 @@ sealed interface TextTarget {
         }
 
         override val lengthRange get() = 1..199
+        override val supportsSymbols get() = true
     }
 
     companion object {

@@ -22,6 +22,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -32,6 +33,7 @@ import app.leddisplay.databinding.ActivityMainBinding
 import app.leddisplay.protocol.Commands
 import app.leddisplay.protocol.Direction
 import app.leddisplay.protocol.DisplayLine
+import app.leddisplay.protocol.DisplayText
 import app.leddisplay.protocol.Framing
 import app.leddisplay.protocol.LineFunction
 import app.leddisplay.protocol.Outgoing
@@ -101,12 +103,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun textFilters() = arrayOf<InputFilter>(
-        SupportedCharsFilter(::maxTextLength, { toast(R.string.unsupported_char) }) {
-            toast(getString(R.string.text_limit, maxTextLength()))
+        DisplayTextFilter({ model.state.value.target }) { problem ->
+            when (problem) {
+                DisplayText.Problem.UNSUPPORTED -> toast(R.string.unsupported_char)
+                DisplayText.Problem.SYMBOL_NOT_IN_THIS_MODE -> toast(R.string.symbol_mode)
+                DisplayText.Problem.TOO_LONG -> toast(R.string.text_full)
+            }
         },
     )
-
-    private fun maxTextLength() = model.state.value.target?.lengthRange?.last ?: TextTarget.MAX_LENGTH
 
     // --- Connection ---
 
@@ -177,10 +181,25 @@ class MainActivity : AppCompatActivity() {
                     1 -> TextTarget.Scroll(line, Direction.LEFT)
                     else -> TextTarget.Static(line)
                 }
-                model.setTarget(target, resources.getStringArray(R.array.line_items)[it])
+                selectTarget(target, resources.getStringArray(R.array.line_items)[it])
             }
         }
         ui.send.setOnClickListener { sendText() }
+        ui.heart.setOnClickListener { insert(DisplayText.HEART) }
+        ui.smiley.setOnClickListener { insert(DisplayText.SMILEY) }
+    }
+
+    private fun insert(symbol: String) {
+        val start = minOf(ui.text.selectionStart, ui.text.selectionEnd).coerceAtLeast(0)
+        val end = maxOf(ui.text.selectionStart, ui.text.selectionEnd).coerceAtLeast(start)
+        ui.text.text.replace(start, end, symbol)
+    }
+
+    private fun selectTarget(target: TextTarget, label: String) {
+        model.setTarget(target, label)
+        if (!target.supportsSymbols && DisplayText.hasSymbols(ui.text.text.toString())) {
+            message(R.string.message_error, getString(R.string.remove_symbols))
+        }
     }
 
     private fun info(item: Int) {
@@ -207,7 +226,7 @@ class MainActivity : AppCompatActivity() {
         }
         val number = item / 2 + 1
         if (item % 2 == 0) {
-            model.setTarget(TextTarget.Program(number), getString(R.string.program_enabled, number))
+            selectTarget(TextTarget.Program(number), getString(R.string.program_enabled, number))
         } else {
             model.send(Outgoing.short(Commands.disableProgram(number)))
             model.setTarget(null, getString(R.string.program_disabled, number))
@@ -262,19 +281,31 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val text = ui.text.text.toString()
+        if (!target.supportsSymbols && DisplayText.hasSymbols(text)) {
+            message(R.string.message_error, getString(R.string.remove_symbols))
+            return
+        }
         val limits = target.lengthRange
-        if (text.length !in limits) {
-            message(R.string.length_error, getString(
-                if (text.length < limits.first) R.string.too_short else R.string.too_long,
-                text.length, limits.first, limits.last,
-            ))
+        val length = DisplayText.length(text, target.supportsSymbols)
+        if (DisplayText.storedLength(text, target.supportsSymbols) < limits.first) {
+            message(R.string.length_error, getString(R.string.too_short, length, limits.first))
+            return
+        }
+        if (length > limits.last) {
+            message(R.string.length_error, getString(R.string.too_long, length, limits.last))
+            return
+        }
+        if (!DisplayText.fits(text, target)) {
+            message(R.string.length_error, getString(R.string.too_many_symbols))
             return
         }
         val speed = number(ui.speed, Commands.SPEED_RANGE, 20, R.string.speed_range,
             needed = target !is TextTarget.Static) ?: return
         val duration = number(ui.duration, Commands.DURATION_RANGE, 5, R.string.duration_range,
             needed = target is TextTarget.Program) ?: return
-        model.send(Outgoing.text(Commands.text(target, text, speed, duration)))
+        model.send(Outgoing.text(
+            Commands.text(target, text, speed, duration), target.supportsSymbols,
+        ))
     }
 
     /** Null if the value is out of range. The field is then reset and nothing is sent. */
@@ -329,7 +360,7 @@ class MainActivity : AppCompatActivity() {
         val free = state.phase == Phase.IDLE || state.phase == Phase.FOUND
         listOf(
             info, clear, readProgram, program, test, reset, device, target,
-            brightness, speed, duration, text, send,
+            brightness, speed, duration, text, send, heart, smiley,
         ).forEach { it.isEnabled = connected }
         send.alpha = if (connected) 1f else 0.4f
         scan.isEnabled = free
@@ -362,11 +393,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun showCounter() {
         val limits = model.state.value.target?.lengthRange ?: 1..TextTarget.MAX_LENGTH
-        val length = ui.text.length()
+        val symbols = model.state.value.target?.supportsSymbols == true
+        val text = ui.text.text.toString()
+        val length = DisplayText.length(text, symbols)
+        ui.heart.isVisible = symbols
+        ui.smiley.isVisible = symbols
+        ui.smileyHint.isVisible = symbols && "??" in text
         ui.counter.text =
             if (limits.first > 1) getString(R.string.counter_min, length, limits.last, limits.first)
             else getString(R.string.counter, length, limits.last)
-        ui.counter.setTextColor(getColor(if (length in limits) R.color.white else R.color.red))
+        ui.counter.setTextColor(getColor(if (length in limits && (symbols || !DisplayText.hasSymbols(text))) R.color.white else R.color.red))
     }
 
     private fun show(notice: Notice) = when (notice) {

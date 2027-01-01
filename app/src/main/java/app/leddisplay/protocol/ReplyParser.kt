@@ -43,7 +43,12 @@ class ReplyParser {
             }
             val c = pending[i++]
             lineStart = c == '\n'
-            text.append(c)
+            // Read Program returns stored symbols as their single font codes.
+            when (c) {
+                '\u00E2' -> text.append(DisplayText.HEART)
+                '\u00E3' -> text.append(DisplayText.SMILEY)
+                else -> text.append(c)
+            }
         }
         pending.delete(0, i)
         if (text.isNotEmpty()) out += Reply.Text(text.toString())
